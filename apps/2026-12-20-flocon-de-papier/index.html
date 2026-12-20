@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flocon de papier</title>
+<meta name="theme-color" content="#0d1830">
+<style>
+  :root{
+    --night:#0d1830; --night2:#16264a; --paper:#fbfdff; --ink:#e9eef8; --muted:#9fb0cf;
+    --mat:#2c6a50; --mat2:#24583f; --red:#e5484d; --gold:#f3c969;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  html{background:#070d1c}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(120% 80% at 50% 0%, #22386a 0%, var(--night) 55%, #070d1c 100%) fixed;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:12px 14px 28px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 2px 12px}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;opacity:.8}
+  .back:hover{opacity:1;color:#fff}
+  h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:normal;font-size:clamp(26px,4vw,38px);letter-spacing:.5px}
+  h1 span{color:var(--gold);font-style:normal}
+  .sub{color:var(--muted);font-size:14px;flex-basis:100%;margin-top:-4px}
+  main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+  .panel{border-radius:18px;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .matpanel{
+    background:
+      linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,
+      linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px) 0 0/120px 120px,
+      linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px) 0 0/120px 120px,
+      linear-gradient(160deg,var(--mat),var(--mat2));
+    border:3px solid #1d4a35;
+  }
+  .skypanel{background:radial-gradient(90% 90% at 50% 40%, #1e3466, #0b1428);border:3px solid #1b2a4d}
+  .label{position:absolute;top:10px;left:14px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);pointer-events:none}
+  .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.75);pointer-events:none;padding:0 10px;transition:opacity .4s}
+  #cut{display:block;width:100%;height:min(66vh,620px);touch-action:none;cursor:crosshair}
+  #preview{display:block;width:100%;height:min(66vh,620px);cursor:pointer}
+  .tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    background:rgba(9,16,34,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px}
+  .group{display:flex;gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;align-items:center}
+  .group .gl{font-size:11px;color:var(--muted);padding:0 6px 0 4px;text-transform:uppercase;letter-spacing:1px}
+  button{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:9px;padding:8px 11px;cursor:pointer;min-height:38px;transition:background .15s,transform .1s}
+  button:hover{background:rgba(255,255,255,.09)}
+  button:active{transform:scale(.96)}
+  button.on{background:var(--paper);color:var(--night)}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  button:disabled{opacity:.35;cursor:default}
+  .big{background:var(--gold);color:#2a1d00;font-weight:600;padding:10px 18px;border-radius:12px}
+  .big:hover{background:#ffd982}
+  input[type=range]{width:90px;accent-color:var(--gold)}
+  .mine{grid-column:1/-1;display:none;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px}
+  .mine.has{display:flex}
+  .mine .t{font-size:12px;color:var(--muted);white-space:nowrap;margin-right:4px}
+  .thumb{position:relative;flex:0 0 auto;width:62px;height:62px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:0;overflow:hidden}
+  .thumb canvas{width:100%;height:100%;display:block}
+  .thumb .x{position:absolute;top:1px;right:3px;font-size:13px;line-height:1;color:var(--muted);padding:2px}
+  .thumb .x:hover{color:#fff}
+  /* Overlay */
+  #ov{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(80% 70% at 50% 45%, #233c74 0%, #0b1328 70%, #050a16 100%);}
+  #ov.show{display:flex}
+  #big{width:min(92vw,78vh);height:min(92vw,78vh);touch-action:none}
+  .ovbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
+  .ovbar button{background:rgba(255,255,255,.08)}
+  .ovbar .big{background:var(--gold)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:20;background:var(--paper);color:var(--night);
+    padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  @media (max-width:760px){
+    main{grid-template-columns:1fr}
+    #cut{height:52vh;min-height:330px}
+    #preview{height:34vh;min-height:220px}
+    .tools{order:-1}
+    .skypanel{order:1}
+    .mine{order:2}
+    .tools{gap:6px;padding:8px}
+    button{padding:6px 8px;font-size:14px;min-height:34px}
+    .big{padding:8px 14px}
+    input[type=range]{width:64px}
+    .group .gl{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">← Galerie</a>
+    <h1>Flocon de papier <span>❄</span></h1>
+    <div class="sub">Découpez le papier plié, puis dépliez-le pour découvrir votre flocon.</div>
+  </header>
+  <main>
+    <div class="tools" role="toolbar" aria-label="Outils">
+      <div class="group" id="toolGroup">
+        <span class="gl">Outil</span>
+        <button data-tool="scissors" class="on" title="Ciseaux : dessinez une forme (1)">✂ Ciseaux</button>
+        <button data-tool="circle" title="Emporte-pièce rond (2)">●</button>
+        <button data-tool="star" title="Emporte-pièce étoile (3)">★</button>
+        <button data-tool="heart" title="Emporte-pièce cœur (4)">♥</button>
+        <input type="range" id="size" min="2" max="14" value="6" aria-label="Taille de l'emporte-pièce" title="Taille de l'emporte-pièce">
+      </div>
+      <div class="group" id="branchGroup">
+        <span class="gl">Branches</span>
+        <button data-n="5">5</button>
+        <button data-n="6" class="on">6</button>
+        <button data-n="8">8</button>
+      </div>
+      <div class="group">
+        <button id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
+        <button id="clear" title="Nouvelle feuille">Nouvelle feuille</button>
+        <button id="rand" title="Découpe au hasard">🎲 Hasard</button>
+      </div>
+      <button class="big" id="unfold" title="Déplier (Espace)">Déplier ❄</button>
+    </div>
+    <section class="panel matpanel">
+      <div class="label">Papier plié</div>
+      <canvas id="cut" aria-label="Papier plié à découper"></canvas>
+      <div class="hint" id="hint">Dessinez une forme qui mord sur le papier : elle sera découpée dans toutes les épaisseurs.</div>
+    </section>
+    <section class="panel skypanel">
+      <div class="label">Aperçu déplié</div>
+      <canvas id="preview" aria-label="Aperçu du flocon déplié" title="Cliquer pour déplier en grand"></canvas>
+    </section>
+    <div class="mine" id="mine"><span class="t">Ma neige :</span></div>
+  </main>
+</div>
+
+<div id="ov" role="dialog" aria-label="Flocon déplié">
+  <canvas id="big"></canvas>
+  <div class="ovbar">
+    <button class="big" id="keep">❄ Ajouter à ma neige</button>
+    <button id="dl">⬇ Télécharger</button>
+    <button id="replay">↻ Rejouer</button>
+    <button id="refold">Replier ✂</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+// ---------- État ----------
+let state = store.get('flocon.current', null);
+if(!state || !Array.isArray(state.cuts) || ![5,6,8].includes(state.n)) state = { n:6, cuts:[] };
+let saved = store.get('flocon.saved', []);
+if(!Array.isArray(saved)) saved = [];
+let history = [];
+let tool = 'scissors';
+const alpha = () => Math.PI / state.n;   // angle du coin plié
+
+function persist(){ store.set('flocon.current', state); }
+function snapshot(){ history.push(JSON.stringify(state)); if(history.length > 80) history.shift(); updateButtons(); }
+function updateButtons(){ $('#undo').disabled = history.length === 0; }
+
+// ---------- Texture du coin plié (repère flocon : y vers le haut) ----------
+const T = 900;
+const tex = document.createElement('canvas');
+const tctx = tex.getContext('2d');
+let texYMax = 0.6;
+const EPS = 0.006;
+
+function wedgePath(ctx, a, eps){
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, 1, -eps, a + eps, false);
+  ctx.closePath();
+}
+function polyPath(ctx, pts){
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+}
+function buildTexture(cuts = state.cuts, n = state.n, canvas = tex, size = T){
+  const a = Math.PI / n;
+  const yMax = Math.sin(a + EPS) + 0.02;
+  const c = canvas.getContext('2d');
+  canvas.width = size; canvas.height = Math.ceil(yMax * size) + 2;
+  c.setTransform(1,0,0,1,0,0);
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  c.setTransform(size, 0, 0, -size, 0, yMax * size);
+  wedgePath(c, a, EPS);
+  const g = c.createLinearGradient(0, 0, 1, 0);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef4ff');
+  c.fillStyle = g; c.fill();
+  if(cuts.length){
+    c.globalCompositeOperation = 'destination-out';
+    c.beginPath();
+    for(const p of cuts) polyPath(c, p);
+    c.fillStyle = '#000';
+    c.fill('nonzero');
+    c.globalCompositeOperation = 'source-over';
+  }
+  return yMax;
+}
+function rebuild(){ texYMax = buildTexture(); }
+
+// ---------- Rendu du flocon ----------
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+function pieces(n){
+  const a = Math.PI / n, list = [];
+  for(let k = 0; k < n; k++){
+    let targ = 2 * a * k; if(targ > Math.PI + 1e-6) targ -= TAU;
+    list.push({ targ, mirror:false });
+    list.push({ targ, mirror:true });
+  }
+  return list;
+}
+const flakeBuf = document.createElement('canvas');
+function drawFlake(ctx, cx, cy, R, t = 1, opts = {}){
+  const n = opts.n || state.n, src = opts.tex || tex, yMax = opts.yMax || texYMax;
+  const size = Math.ceil(R * 2 + 8);
+  const buf = opts.buf || flakeBuf;
+  if(buf.width !== size || buf.height !== size){ buf.width = size; buf.height = size; }
+  const b = buf.getContext('2d');
+  b.setTransform(1,0,0,1,0,0); b.clearRect(0,0,size,size);
+  b.setTransform(R, 0, 0, -R, size/2, size/2);
+  const tw = src.width;
+  const list = pieces(n);
+  const span = Math.PI;
+  for(const p of list){
+    const delay = Math.abs(p.targ) / span * 0.45 + (p.mirror ? 0.08 : 0);
+    const s = ease(clamp01((t - delay) / 0.5));
+    if(t < 1 && s <= 0 && !(p.targ === 0 && !p.mirror)) continue;
+    b.save();
+    b.rotate(p.targ * s);
+    if(p.mirror){ const sy = Math.cos(Math.PI * s); if(Math.abs(sy) < 0.02){ b.restore(); continue; } b.scale(1, sy); }
+    b.translate(0, yMax);
+    b.scale(1/tw, -1/tw);
+    b.drawImage(src, 0, 0);
+    b.restore();
+  }
+  // plis légers
+  if(t >= 1 && opts.creases !== false){
+    b.globalCompositeOperation = 'source-atop';
+    b.strokeStyle = 'rgba(110,135,175,.22)';
+    b.lineWidth = 1.2 / R;
+    b.beginPath();
+    for(let k = 0; k < 2*n; k++){
+      const th = k * Math.PI / n;
+      b.moveTo(0, 0); b.lineTo(Math.cos(th), Math.sin(th));
+    }
+    b.stroke();
+    b.globalCompositeOperation = 'source-over';
+  }
+  ctx.save();
+  if(opts.shadow !== false){
+    ctx.shadowColor = 'rgba(0,0,0,.35)';
+    ctx.shadowBlur = R * 0.05;
+    ctx.shadowOffsetY = R * 0.025;
+  }
+  ctx.drawImage(buf, cx - size/2, cy - size/2);
+  ctx.restore();
+}
+
+// ---------- Canvas de découpe ----------
+const cut = $('#cut'), cctx = cut.getContext('2d');
+let W = 0, H = 0, DPR = 1, S = 1, ox = 0, oy = 0, phi = 0;
+function layoutCut(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  const r = cut.getBoundingClientRect();
+  W = r.width; H = r.height;
+  cut.width = Math.round(W * DPR); cut.height = Math.round(H * DPR);
+  const a = alpha();
+  phi = Math.PI/2 - a/2;
+  const bw = 2 * Math.sin(a/2), bh = 1;
+  const m = Math.max(34, Math.min(W, H) * 0.08);
+  S = Math.min((W - 2*m) / bw, (H - 2*m - 18) / bh);
+  ox = W / 2;
+  oy = H - m - 18 - ((H - 2*m - 18) - S * bh) / 2;
+}
+function toFlake(sx, sy){
+  const dx = (sx - ox) / S, dy = (oy - sy) / S;
+  const c = Math.cos(phi), s = Math.sin(phi);
+  return [dx*c + dy*s, -dx*s + dy*c];
+}
+function toScreen(x, y){
+  const c = Math.cos(phi), s = Math.sin(phi);
+  return [ox + S*(x*c - y*s), oy - S*(x*s + y*c)];
+}
+function setFlakeTransform(ctx){
+  const c = Math.cos(phi), s = Math.sin(phi);
+  ctx.setTransform(DPR*S*c, -DPR*S*s, -DPR*S*s, -DPR*S*c, DPR*ox, DPR*oy);
+}
+
+let lasso = null;     // points en coordonnées flocon
+let hover = null;     // position souris (flocon)
+let scraps = [];      // chutes de papier qui tombent
+
+function drawCut(now){
+  const c = cctx, a = alpha();
+  c.setTransform(1,0,0,1,0,0);
+  c.clearRect(0, 0, cut.width, cut.height);
+  // épaisseurs de papier (effet pile)
+  setFlakeTransform(c);
+  for(let i = 3; i >= 1; i--){
+    c.save();
+    c.translate(0.006*i*Math.cos(a/2 - 1.2), -0.006*i);
+    wedgePath(c, a, 0);
+    c.fillStyle = `rgba(0,0,0,${0.09})`;
+    c.fill();
+    c.restore();
+  }
+  // le papier découpé
+  c.save();
+  c.translate(0, texYMax);
+  c.scale(1/tex.width, -1/tex.width);
+  c.drawImage(tex, 0, 0);
+  c.restore();
+  // lignes de pli
+  c.save();
+  c.setLineDash([0.02, 0.016]);
+  c.lineWidth = 1.4 / S;
+  c.strokeStyle = 'rgba(80,110,150,.45)';
+  c.beginPath();
+  c.moveTo(0,0); c.lineTo(1,0);
+  c.moveTo(0,0); c.lineTo(Math.cos(a), Math.sin(a));
+  c.stroke();
+  c.restore();
+
+  // chutes
+  c.setTransform(DPR,0,0,DPR,0,0);
+  scraps = scraps.filter(sc => now - sc.t0 < 1100);
+  for(const sc of scraps){
+    const t = (now - sc.t0) / 1000;
+    c.save();
+    c.globalAlpha = Math.max(0, 1 - t / 1.1);
+    c.translate(sc.cx + sc.vx * t, sc.cy + sc.vy * t + 900 * t * t);
+    c.rotate(sc.rot * t);
+    c.translate(-sc.cx, -sc.cy);
+    c.beginPath(); polyPath(c, sc.wedge); c.clip();
+    c.beginPath(); polyPath(c, sc.pts);
+    c.fillStyle = '#f4f8ff'; c.fill();
+    c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,.15)'; c.stroke();
+    c.restore();
+  }
+
+  // tracé des ciseaux
+  if(lasso && lasso.length > 1){
+    c.save();
+    c.beginPath();
+    const p0 = toScreen(...lasso[0]);
+    c.moveTo(p0[0], p0[1]);
+    for(let i = 1; i < lasso.length; i++){ const p = toScreen(...lasso[i]); c.lineTo(p[0], p[1]); }
+    c.fillStyle = 'rgba(229,72,77,.14)';
+    c.fill();
+    c.setLineDash([7, 5]);
+    c.lineDashOffset = -now / 40;
+    c.lineWidth = 2.2; c.strokeStyle = '#e5484d';
+    c.stroke();
+    c.setLineDash([3, 5]); c.lineWidth = 1.2; c.strokeStyle = 'rgba(229,72,77,.6)';
+    c.beginPath();
+    const pl = toScreen(...lasso[lasso.length-1]);
+    c.moveTo(pl[0], pl[1]); c.lineTo(p0[0], p0[1]); c.stroke();
+    c.restore();
+  }
+  // fantôme d'emporte-pièce
+  if(tool !== 'scissors' && hover && !lasso){
+    const pts = punchShape(tool, hover[0], hover[1]);
+    c.save(); c.beginPath();
+    const q = pts.map(p => toScreen(p[0], p[1]));
+    polyPath(c, q);
+    c.fillStyle = 'rgba(229,72,77,.18)'; c.fill();
+    c.setLineDash([5, 4]); c.lineWidth = 1.8; c.strokeStyle = '#e5484d'; c.stroke();
+    c.restore();
+  }
+}
+
+// ---------- Formes ----------
+function punchShape(kind, x, y){
+  const r = (+$('#size').value) / 100;
+  const rot = alpha()/2 - Math.PI/2; // pour paraître droit à l'écran
+  let base = [];
+  if(kind === 'circle'){
+    for(let i = 0; i < 28; i++){ const t = i / 28 * TAU; base.push([Math.cos(t)*r, Math.sin(t)*r]); }
+  } else if(kind === 'star'){
+    for(let i = 0; i < 10; i++){ const t = Math.PI/2 + i * Math.PI / 5; const rr = i % 2 ? r*0.45 : r*1.15; base.push([Math.cos(t)*rr, Math.sin(t)*rr]); }
+  } else {
+    for(let i = 0; i < 36; i++){
+      const t = i / 36 * TAU;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+      base.push([hx / 16 * r * 1.1, (hy + 2) / 16 * r * 1.1]);
+    }
+  }
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return base.map(([px, py]) => [x + px*c - py*s, y + px*s + py*c]);
+}
+function polyArea(p){
+  let A = 0;
+  for(let i = 0, j = p.length - 1; i < p.length; j = i++) A += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]);
+  return Math.abs(A / 2);
+}
+const round = p => p.map(([x, y]) => [Math.round(x*2000)/2000, Math.round(y*2000)/2000]);
+
+function addCut(pts, withScrap = true){
+  snapshot();
+  state.cuts.push(round(pts));
+  rebuild(); persist(); markDirty();
+  if(withScrap) spawnScrap(pts);
+  hideHint();
+}
+function spawnScrap(pts){
+  const scr = pts.map(p => toScreen(p[0], p[1]));
+  const a = alpha(), wedge = [toScreen(0,0)];
+  for(let i = 0; i <= 24; i++){ const t = a * i / 24; wedge.push(toScreen(Math.cos(t), Math.sin(t))); }
+  let cx = 0, cy = 0; for(const p of scr){ cx += p[0]; cy += p[1]; } cx /= scr.length; cy /= scr.length;
+  scraps.push({ pts:scr, wedge, cx, cy, t0:performance.now(), vx:(Math.random()-.5)*160, vy:-80 - Math.random()*80, rot:(Math.random()-.5)*6 });
+}
+
+// ---------- Interaction ----------
+function evPos(e){
+  const r = cut.getBoundingClientRect();
+  return toFlake(e.clientX - r.left, e.clientY - r.top);
+}
+let activePointer = null;
+cut.addEventListener('pointerdown', e => {
+  if(activePointer !== null) return;
+  e.preventDefault();
+  const p = evPos(e);
+  if(tool === 'scissors'){
+    activePointer = e.pointerId;
+    try{ cut.setPointerCapture(e.pointerId); }catch(_){}
+    lasso = [p];
+  } else {
+    addCut(punchShape(tool, p[0], p[1]));
+  }
+  hover = p;
+});
+cut.addEventListener('pointermove', e => {
+  const p = evPos(e);
+  hover = e.pointerType === 'touch' && tool !== 'scissors' ? null : p;
+  if(lasso && e.pointerId === activePointer){
+    const last = lasso[lasso.length - 1];
+    if(Math.hypot(p[0]-last[0], p[1]-last[1]) * S > 2.5) lasso.push(p);
+  }
+});
+function endLasso(e){
+  if(e.pointerId !== activePointer) return;
+  activePointer = null;
+  if(lasso && lasso.length >= 3 && polyArea(lasso) * S * S > 40) addCut(lasso);
+  lasso = null;
+}
+cut.addEventListener('pointerup', endLasso);
+cut.addEventListener('pointercancel', e => { if(e.pointerId === activePointer){ activePointer = null; lasso = null; } });
+cut.addEventListener('pointerleave', e => { if(e.pointerType !== 'touch' && !lasso) hover = null; });
+
+$('#toolGroup').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tool]'); if(!b) return;
+  setTool(b.dataset.tool);
+});
+function setTool(t){
+  tool = t;
+  document.querySelectorAll('#toolGroup button').forEach(x => x.classList.toggle('on', x.dataset.tool === t));
+  cut.style.cursor = t === 'scissors' ? 'crosshair' : 'none';
+  if(t !== 'scissors') hover = null;
+}
+$('#branchGroup').addEventListener('click', e => {
+  const b = e.target.closest('button[data-n]'); if(!b) return;
+  const n = +b.dataset.n; if(n === state.n) return;
+  snapshot();
+  state.n = n; afterStateChange();
+});
+function syncBranches(){ document.querySelectorAll('#branchGroup button').forEach(x => x.classList.toggle('on', +x.dataset.n === state.n)); }
+function afterStateChange(){ syncBranches(); layoutCut(); rebuild(); persist(); markDirty(); }
+
+$('#undo').addEventListener('click', undo);
+function undo(){
+  if(!history.length) return;
+  state = JSON.parse(history.pop());
+  updateButtons(); afterStateChange();
+}
+$('#clear').addEventListener('click', () => {
+  if(!state.cuts.length) return;
+  snapshot(); state.cuts = []; afterStateChange(); toast('Nouvelle feuille pliée');
+});
+$('#rand').addEventListener('click', () => {
+  snapshot();
+  state.cuts = randomCuts(state.n);
+  afterStateChange(); hideHint();
+});
+
+function randomCuts(n){
+  const a = Math.PI / n, cuts = [];
+  const pol = (r, t) => [r * Math.cos(t), r * Math.sin(t)];
+  const R = (lo, hi) => lo + Math.random() * (hi - lo);
+  const count = 4 + Math.floor(Math.random() * 4);
+  // pointe au sommet parfois
+  if(Math.random() < .5){ const r = R(.05,.13); cuts.push([pol(-.05, a/2), pol(r, -0.2), pol(r*0.6, a/2), pol(r, a + 0.2)]); }
+  for(let i = 0; i < count; i++){
+    const kind = Math.random();
+    if(kind < .3){ // encoche sur le pli du bas
+      const r = R(.15, .85), w = R(.03, .09), h = R(.04, Math.min(.16, r*Math.tan(a)*0.8));
+      const sh = Math.random() < .5 ? 0 : R(-w, w);
+      cuts.push([[r - w, -.05], [r + w, -.05], [r + sh, h]]);
+    } else if(kind < .6){ // encoche sur l'autre pli
+      const r = R(.15, .85), w = R(.03, .09), h = R(.04, Math.min(.16, r*Math.tan(a)*0.8));
+      const loc = [[r - w, .05], [r + w, .05], [r, -h]];
+      cuts.push(loc.map(([x, y]) => [x*Math.cos(a) - y*Math.sin(a), x*Math.sin(a) + y*Math.cos(a)]));
+    } else if(kind < .82){ // bord extérieur
+      const t1 = R(-.05, a*.6), t2 = t1 + R(a*.25, a*.6), rin = R(.72, .92);
+      const style = Math.random();
+      if(style < .5) cuts.push([pol(1.1, t1), pol(1.1, t2), pol(rin, (t1 + t2) / 2)]);
+      else cuts.push([pol(1.1, t1), pol(1.1, t2), pol(rin, t2), pol(rin + .04, (t1+t2)/2), pol(rin, t1)]);
+    } else { // trou intérieur
+      const rr = R(.3, .75), t = R(a*.25, a*.75), sz = R(.02, .05);
+      const c = pol(rr, t), shape = [];
+      const k = Math.random() < .5 ? 4 : 6;
+      for(let j = 0; j < k; j++){ const tt = j / k * TAU + t; shape.push([c[0] + Math.cos(tt)*sz, c[1] + Math.sin(tt)*sz]); }
+      cuts.push(shape);
+    }
+  }
+  return cuts.map(round);
+}
+
+// ---------- Aperçu ----------
+const prev = $('#preview'), pctx = prev.getContext('2d');
+let dirty = true;
+function markDirty(){ dirty = true; }
+function drawPreview(){
+  const r = prev.getBoundingClientRect();
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if(prev.width !== w || prev.height !== h){ prev.width = w; prev.height = h; }
+  pctx.setTransform(1,0,0,1,0,0);
+  pctx.clearRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.42;
+  drawFlake(pctx, w/2, h/2 + 6*d, R, 1);
+  dirty = false;
+}
+prev.addEventListener('click', openOverlay);
+
+// ---------- Grand dépliage ----------
+const ov = $('#ov'), big = $('#big'), bctx = big.getContext('2d');
+let unfoldT0 = 0, ovOpen = false;
+const UNFOLD_MS = 1900;
+function openOverlay(){
+  ovOpen = true; ov.classList.add('show');
+  unfoldT0 = performance.now();
+  $('#keep').disabled = false;
+}
+function closeOverlay(){ ovOpen = false; ov.classList.remove('show'); }
+$('#unfold').addEventListener('click', openOverlay);
+$('#refold').addEventListener('click', closeOverlay);
+$('#replay').addEventListener('click', () => unfoldT0 = performance.now());
+ov.addEventListener('click', e => { if(e.target === ov) closeOverlay(); });
+function drawBig(now){
+  const r = big.getBoundingClientRect();
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if(big.width !== w || big.height !== h){ big.width = w; big.height = h; }
+  bctx.setTransform(1,0,0,1,0,0);
+  bctx.clearRect(0, 0, w, h);
+  const t = clamp01((now - unfoldT0) / UNFOLD_MS);
+  const R = Math.min(w, h) * 0.46;
+  // léger tournoiement final
+  const spin = (1 - ease(t)) * -0.6 + Math.sin(now / 2600) * 0.04 * ease(t);
+  bctx.save();
+  bctx.translate(w/2, h/2); bctx.rotate(spin); bctx.translate(-w/2, -h/2);
+  drawFlake(bctx, w/2, h/2, R, t);
+  bctx.restore();
+}
+$('#dl').addEventListener('click', () => {
+  const size = 1200;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(size/2, size*0.45, 0, size/2, size/2, size*0.75);
+  g.addColorStop(0, '#24407c'); g.addColorStop(1, '#0a1226');
+  x.fillStyle = g; x.fillRect(0, 0, size, size);
+  const t2 = document.createElement('canvas');
+  const ym = buildTexture(state.cuts, state.n, t2, 1400);
+  drawFlake(x, size/2, size/2, size*0.44, 1, { tex:t2, yMax:ym, buf:document.createElement('canvas') });
+  x.fillStyle = 'rgba(255,255,255,.45)';
+  x.font = 'italic 26px Georgia, serif'; x.textAlign = 'right';
+  x.fillText('Flocon de papier', size - 30, size - 30);
+  try{
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'flocon-de-papier.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Image téléchargée');
+  }catch(err){ toast('Téléchargement impossible ici'); }
+});
+$('#keep').addEventListener('click', () => {
+  if(!state.cuts.length){ toast('Découpez d’abord quelque chose !'); return; }
+  const sig = JSON.stringify(state);
+  if(saved.some(s => JSON.stringify(s) === sig)){ toast('Ce flocon tombe déjà dans votre neige'); return; }
+  saved.push(JSON.parse(sig));
+  if(saved.length > 24) saved.shift();
+  store.set('flocon.saved', saved);
+  renderMine(); rebuildSnowSprites();
+  $('#keep').disabled = true;
+  toast('Votre flocon rejoint la neige ❄');
+});
+
+// ---------- Ma neige (miniatures + chute de neige) ----------
+function flakeImage(s, size){
+  const t2 = document.createElement('canvas');
+  const ym = buildTexture(s.cuts, s.n, t2, Math.max(120, size * 2));
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  drawFlake(c.getContext('2d'), size/2, size/2, size*0.46, 1, { tex:t2, yMax:ym, n:s.n, buf:document.createElement('canvas'), shadow:false, creases:false });
+  return c;
+}
+function renderMine(){
+  const box = $('#mine');
+  box.querySelectorAll('.thumb').forEach(x => x.remove());
+  box.classList.toggle('has', saved.length > 0);
+  saved.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'thumb'; b.title = 'Reprendre ce flocon';
+    const c = flakeImage(s, 124);
+    b.appendChild(c);
+    const x = document.createElement('span'); x.className = 'x'; x.textContent = '×'; x.title = 'Retirer de ma neige';
+    b.appendChild(x);
+    b.addEventListener('click', e => {
+      if(e.target === x){
+        saved.splice(i, 1); store.set('flocon.saved', saved); renderMine(); rebuildSnowSprites(); return;
+      }
+      snapshot(); state = JSON.parse(JSON.stringify(s)); afterStateChange(); toast('Flocon repris — Annuler pour revenir');
+    });
+    box.appendChild(b);
+  });
+}
+
+const snow = $('#snow'), sctx = snow.getContext('2d');
+let sprites = [], flakes = [];
+function rebuildSnowSprites(){
+  sprites = saved.slice(-12).map(s => flakeImage(s, 96));
+  const target = 26 + sprites.length * 2;
+  flakes = [];
+  for(let i = 0; i < target; i++) flakes.push(newSnow(true));
+}
+function newSnow(anywhere){
+  const useSprite = sprites.length && Math.random() < 0.55;
+  return {
+    x: Math.random(), y: anywhere ? Math.random() : -0.08,
+    z: 0.35 + Math.random() * 0.65,
+    sprite: useSprite ? sprites[Math.floor(Math.random() * sprites.length)] : null,
+    rot: Math.random() * TAU, vr: (Math.random() - .5) * 0.6, ph: Math.random() * TAU
+  };
+}
+function drawSnow(now, dt){
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(innerWidth * d), h = Math.round(innerHeight * d);
+  if(snow.width !== w || snow.height !== h){ snow.width = w; snow.height = h; }
+  sctx.clearRect(0, 0, w, h);
+  for(const f of flakes){
+    f.y += dt * 0.035 * f.z;
+    f.x += Math.sin(now / 1800 + f.ph) * dt * 0.004;
+    f.rot += f.vr * dt;
+    if(f.y > 1.08) Object.assign(f, newSnow(false));
+    const px = ((f.x % 1) + 1) % 1 * w, py = f.y * h;
+    sctx.globalAlpha = 0.25 + f.z * 0.45;
+    if(f.sprite){
+      const s = (14 + f.z * 30) * d;
+      sctx.save(); sctx.translate(px, py); sctx.rotate(f.rot);
+      sctx.drawImage(f.sprite, -s/2, -s/2, s, s); sctx.restore();
+    } else {
+      sctx.fillStyle = '#fff';
+      sctx.beginPath(); sctx.arc(px, py, (1 + f.z * 2.2) * d, 0, TAU); sctx.fill();
+    }
+  }
+  sctx.globalAlpha = 1;
+}
+
+// ---------- Divers ----------
+let hintHidden = state.cuts.length > 0;
+function hideHint(){ if(!hintHidden){ hintHidden = true; $('#hint').style.opacity = 0; } }
+if(hintHidden) $('#hint').style.opacity = 0;
+let toastTimer = 0;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+window.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); return; }
+  if(e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+  if(e.key === 'Escape' && ovOpen){ closeOverlay(); return; }
+  if(e.key === ' ' && !e.target.closest('button')){ e.preventDefault(); ovOpen ? closeOverlay() : openOverlay(); return; }
+  if(ovOpen) return;
+  const map = { '1':'scissors', '2':'circle', '3':'star', '4':'heart' };
+  if(map[e.key]) setTool(map[e.key]);
+});
+window.addEventListener('resize', () => { layoutCut(); markDirty(); });
+
+// ---------- Boucle ----------
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  drawSnow(now, dt);
+  if(!ovOpen){
+    drawCut(now);
+    if(dirty) drawPreview();
+  } else drawBig(now);
+  requestAnimationFrame(frame);
+}
+
+syncBranches(); layoutCut(); rebuild(); updateButtons(); renderMine(); rebuildSnowSprites();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
