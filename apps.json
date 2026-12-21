@@ -1,3 +1,4 @@
 [
-  { "date": "2026-12-20", "slug": "flocon-de-papier", "name": "Flocon de papier", "category": "outil créatif", "description": "Découpez aux ciseaux un triangle de papier plié, dépliez-le et regardez votre flocon unique rejoindre la neige qui tombe.", "mechanic": "découpe d'un coin plié, dépliage animé en flocon à symétrie 5, 6 ou 8 branches", "emoji": "❄️" }
+  { "date": "2026-12-20", "slug": "flocon-de-papier", "name": "Flocon de papier", "category": "outil créatif", "description": "Découpez aux ciseaux un triangle de papier plié, dépliez-le et regardez votre flocon unique rejoindre la neige qui tombe.", "mechanic": "découpe d'un coin plié, dépliage animé en flocon à symétrie 5, 6 ou 8 branches", "emoji": "❄️" },
+  { "date": "2026-12-21", "slug": "trois-ombres", "name": "Trois ombres", "category": "puzzle", "description": "Taillez un bloc de cubes pour que ses trois ombres dessinent les bonnes figures en même temps, puis allégez-le jusqu'au strict minimum.", "mechanic": "sculpture 3D par retrait de cubes, trois ombres projetées à respecter, nombre minimal de cubes à atteindre", "emoji": "🔦" }
 ]
