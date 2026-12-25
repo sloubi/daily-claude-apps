@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De bouche à oreille</title>
+<style>
+:root{--mur:#f3b52f;--mur2:#e6a316;--encre:#2b1533;--nappe:#fffdf8;--rouge:#cf2e1c;--bleu:#0d6469;--gris:#6d5a75;--stab:#ffe08a}
+*{box-sizing:border-box;margin:0}
+html{background:var(--mur);-webkit-text-size-adjust:100%}
+body{color:var(--encre);font:16px/1.45 "Gill Sans","Gill Sans MT","Trebuchet MS",Verdana,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(120,70,0,.07) 34px 68px) var(--mur)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.page{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+header a{color:inherit;font-size:14px;order:3;margin-left:auto;padding:6px 0}
+h1{font:italic 700 clamp(27px,7.4vw,44px)/1.05 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.01em}
+header p{flex:0 0 100%;order:4}
+.table{position:relative;height:590px;max-width:720px;width:100%;margin:auto}
+.nappe{position:absolute;inset:50px 38px 48px;background:var(--nappe);border-radius:46px;box-shadow:0 9px 0 #8b4a16,0 20px 26px rgba(70,30,0,.32);overflow:hidden}
+.nappe:before{content:"";position:absolute;inset:11px;border-radius:36px;border:3px solid var(--rouge);box-shadow:inset 0 0 0 3px var(--nappe),inset 0 0 0 5px var(--rouge);opacity:.9;pointer-events:none}
+.centre{position:absolute;inset:22px 34px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.miette{position:absolute;font:16px/1 Georgia,serif;color:var(--rouge);opacity:.5;pointer-events:none}
+.lbl{font-size:15px;color:var(--gris)}
+.dit{font:italic 23px/1.28 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-wrap:balance;overflow-wrap:break-word;max-width:100%}
+.dit.fin{font-size:27px;font-weight:700}
+.dit.long{font-size:19px}
+.neuf{background:linear-gradient(transparent 58%,var(--stab) 58%)}
+textarea{width:100%;max-width:400px;height:128px;resize:none;border:0;border-bottom:2px solid var(--encre);background:#fff3cf;padding:12px;text-align:center;border-radius:4px 4px 0 0;
+ font:italic 20px/1.35 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.go{background:var(--rouge);color:#fff;border:0;border-radius:99px;padding:12px 18px;font-weight:700;white-space:nowrap;min-height:46px;box-shadow:0 4px 0 #8d1a0c}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8d1a0c}
+.sec{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:10px 8px;min-height:44px}
+.rang{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
+.siege{position:absolute;width:82px;margin-left:-41px;margin-top:-41px;background:none;border:0;padding:0;text-align:center;z-index:2}
+.siege svg{width:70px;height:70px;display:block;margin:auto;transition:transform .3s;overflow:visible;filter:drop-shadow(0 3px 0 rgba(70,30,0,.28))}
+.siege span{display:inline-block;background:#fff;border:1.5px solid var(--encre);border-radius:3px;font-size:12.5px;line-height:1.2;padding:2px 5px;margin-top:-6px;position:relative;white-space:nowrap}
+.siege.sel span{background:var(--encre);color:#fff}
+.siege.sel svg{transform:scale(1.14)}
+.siege.parle svg{transform:translate(var(--px),var(--py))}
+.siege.parle .bo{animation:bla .17s infinite alternate}
+.siege.ecoute svg{transform:translate(calc(var(--ex)),calc(var(--ey))) scale(1.08)}
+.siege.ecoute span,.siege.parle span{background:var(--stab)}
+.bo{transform-box:fill-box;transform-origin:center}
+@keyframes bla{to{transform:scaleY(2.1) scaleX(.8)}}
+.son{position:absolute;z-index:4;left:0;top:0;font:700 21px/1 Georgia,"Times New Roman",serif;color:var(--encre);opacity:0;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.regl{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center;max-width:720px;margin:0 auto}
+.seg{display:flex;border:2px solid var(--encre);border-radius:8px;overflow:hidden;background:var(--nappe)}
+.seg button{border:0;background:none;padding:9px 11px;min-height:44px;font-size:15px}
+.seg button+button{border-left:2px solid var(--encre)}
+.seg [aria-pressed=true]{background:var(--encre);color:#fff}
+.fil{background:var(--nappe);border-radius:6px;padding:18px 18px 14px;box-shadow:0 5px 0 rgba(120,60,0,.35)}
+.fil h2{font:italic 700 23px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.fil ol{list-style:none;padding:0;margin-top:10px}
+.fil li{display:grid;grid-template-columns:38px 1fr;gap:0 11px;padding:9px 0;border-top:1px solid #e4d9e0}
+.fil li svg{width:38px;height:38px;grid-row:span 3}
+.fil li b{font-size:14px}.fil li b i{font-weight:400;font-style:normal;color:var(--gris)}
+.fil li p{font:italic 18px/1.35 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-wrap:anywhere}
+.api{display:none;font:14px/1.5 "Segoe UI","Lucida Sans Unicode","DejaVu Sans",sans-serif;color:var(--gris);overflow-wrap:anywhere}
+.api u{color:var(--rouge);font-weight:700;text-decoration:none}.api s{color:var(--rouge);opacity:.75}
+.sons .api{display:block}
+.vide{color:var(--gris);margin-top:8px}
+@media(min-width:1000px){
+ .page{grid-template-columns:minmax(0,700px) minmax(0,1fr);column-gap:34px;padding-top:22px;grid-template-rows:auto auto 1fr}
+ .table,.regl{align-self:start}
+ header{grid-column:1/-1}
+ .table{height:610px}.nappe{inset:52px 60px 52px}
+ .centre{inset:24px 60px}
+ .fil{grid-column:2;grid-row:2/span 2;align-self:start}
+ .dit{font-size:29px}.dit.fin{font-size:35px}.dit.long{font-size:24px}
+ .siege svg{width:82px;height:82px}.siege span{font-size:14px}
+ .siege{width:100px;margin-left:-50px;margin-top:-48px}
+}
+@media(max-width:999px){.centre .lbl{font-size:14.5px}.centre{gap:7px}.go{font-size:15.5px}}
+@media(max-width:420px){.go{padding:12px 13px}.dit.fin{font-size:25px}.dit.long,.dit.fin.long{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.siege.parle .bo{animation:none}.siege svg{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+ <h1>De bouche à oreille</h1>
+ <a href="../../index.html">← Galerie</a>
+ <p>Glissez une phrase à l'oreille de votre voisin. Elle fait le tour de la table, et chacun répète ce qu'il a cru entendre.</p>
+</header>
+<div class="table" id="table">
+ <div class="nappe" id="nappe"><div class="centre" id="centre" aria-live="polite"></div></div>
+</div>
+<div class="regl">
+ <div class="seg" id="niv" role="group" aria-label="Bruit autour de la table"></div>
+ <button class="sec" id="bson"></button>
+</div>
+<section class="fil" id="fil">
+ <h2>Le tour de table</h2>
+ <div id="corps"></div>
+</section>
+</div>
+<script id="moteur">
+/* ───────── 1. Du texte aux sons ─────────
+   Un caractère = un son. a i u=ou y=u e=é E=è o O 2=eu 9=œ @=e muet, A=an I=in N=on, S=ch Z=j J=gn, j w H = semi-voyelles */
+const EXC = Object.fromEntries((
+"le l@,de d@,je Z@,me m@,te t@,se s@,ce s@,ne n@,que k@,les le,des de,mes me,tes te,ses se,ces se,est E,es E,et e,a a,à a,ai e,as a,y i,eu y,eue y,"+
+"un I,en A,au o,aux o,eux 2,où u,ou u,qui ki,quoi kwa,quand kA,comment komA,femme fam,femmes fam,monsieur m@sj2,messieurs mesj2,madame madam,"+
+"oignon oJN,oignons oJN,août ut,pays pei,paysan peizA,fille fij,ville vil,villes vil,mille mil,tranquille tRAkil,village vilaZ,million miljN,"+
+"mer mER,hiver ivER,fer fER,cher SER,ver vER,vers vER,enfer AfER,hier jER,amer amER,cuiller kHijER,super sypER,poker pOkER,hamster amstER,"+
+"pied pje,pieds pje,oeuf 9f,oeufs 2,boeuf b9f,boeufs b2,oeil 9j,yeux j2,nez ne,chez Se,assez ase,rez Re,clef kle,"+
+"banc bA,blanc blA,franc fRA,tabac taba,estomac EstOma,porc pOR,ours uRs,os Os,fils fis,sens sAs,mars maRs,bus bys,cactus kaktys,virus viRys,anus anys,autobus otobys,omnibus Omnibys,"+
+"gaz gaz,quiz kwiz,jazz dZaz,sept sEt,huit Hit,six sis,dix dis,cinq sIk,neuf n9f,vingt vI,cent sA,deux d2,trois tRwa,onze Nz,douze duz,treize tREz,quatorze katORz,quinze kIz,seize sEz,"+
+"compte kNt,comptes kNt,compter kNte,compteur kNt9R,aspect aspE,respect REspE,correct kOREkt,direct diREkt,contact kNtakt,but by,brut bRyt,net nEt,mat mat,yaourt jauRt,"+
+"bien bjI,rien RjI,chien SjI,chiens SjI,viens vjI,vient vjI,tiens tjI,tient tjI,mien mjI,tien tjI,sien sjI,ancien AsjI,moyen mwajI,examen EgzamI,lycéen liseI,européen 2RopeI,"+
+"client klijA,clients klijA,patient pasjA,science sjAs,souvent suvA,vent vA,vents vA,lent lA,dent dA,cent sA,moment momA,"+
+"dessous d@su,dessus d@sy,ressort R@sOR,ressembler R@sAble,"+
+"chorale kORal,chaos kao,écho eko,orchestre ORkEstR,technique tEknik,yacht jOt,automne otOn,damner dane,condamné kNdane,"+
+"second s@gN,seconde s@gNd,aiguille egHij,aiguilles egHij,linge lIZ,suis sHi,puis pHi,lui lHi,nuit nHi,"+
+"aujourd'hui oZuRdHi,noël noEl,maïs mais,oui wi,non nN,plus ply,tous tus,ail aj,ils il,elles El,août ut,rhum ROm,album albOm,"+
+"football futbOl,foot fut,week wik,end End,sandwich sAdwitS,pizza pidza,tee ti,shirt S9Rt,jean dZin,clown klun,cool kul,"+
+"radis Radi,ça sa,là la,déjà deZa,voilà vwala,celà s@la,fait fE,faut fo,peux p2,peut p2,veux v2,veut v2,peuvent p9v,veulent v9l,eussent ys,"+
+"sirop siRo,trop tRo,sauf sof,paul pOl,août ut,chut Syt,ouf uf,plaît plE,zut zyt,prout pRut,couscous kuskus,anis anis,tennis tenis,iris iRis,cassis kasis,gratis gRatis,"+
+"bourg buR,papi papi,oiseau wazo,oiseaux wazo,wifi wifi,internet ItERnEt,poêle pwal,moelle mwal,gentil ZAti,persil pERsil,outil uti,fusil fyzi,sourcil suRsi,avril avRil,nombril nNbRil,"+
+"doigt dwa,doigts dwa,poids pwa,temps tA,champs SA,corps kOR,sang sA,vieil vjEj,rugby Rygbi,parking paRkiN,camping kApiN,"+
+"alcool alkOl,zoo zo,agenda aZIda,examen EgzamI,album albOm,maximum maksimOm,chewing Swin,gomme gOm,mademoiselle madmwazEl,"+
+"slip slip,slips slip,tronc tRN,troncs tRN,ticket tikE,tickets tikE,parfum paRfI,parfums paRfI,rions RijN,riez Rije,riait RijE,riais RijE,brest bREst,brouette bRuEt,"+
+"asseyez aseje,secrets s@kRE,secret s@kRE,serrure seRyR,interdit ItERdi,scie si,scier sje,skier skie,ski ski,tiroir tiRwaR,"+
+"rhinocéros RinOseROs,albatros albatROs,pneu pn2,gars ga,cul ky,sourd suR,jus Zy,refus R@fy,abus aby,obus Oby,ananas anana,lilas lila,verglas vERgla,"+
+"faisan f@zA,faisait f@zE,faisons f@zN,cheville S@vij,chevilles S@vij,faisais f@zE,transat tRAzat,transport tRAspOR,toast tost,est-ce Es,hélas elas,atlas atlas,as-tu aty,"+
+"leur l9R,leurs l9R,peur p9R,jeune Z9n,jeunes Z9n,seul s9l,seule s9l,gueule g9l,aveugle av9gl,peuple p9pl,meuble m9bl,meubles m9bl,jeudi Z2di,"+
+"accueil ak9j,orgueil ORg9j,cercueil sERk9j,écureuil ekyR9j,fauteuil fot9j,"+
+"enivrer AnivRe,ennui AnHi,ennuyer AnHije,emmener Amne,emmène AmEn,"+
+"dix-huit dizHit,vivent viv,argent aRZA,gent ZA,parents paRA,parent paRA,enfants AfA,cassent kas,partent paRt,dorment dORm,sortent sORt,sentent sAt,prennent pREn,disent diz,lisent liz,boivent bwav,savent sav,doivent dwav,mettent mEt,viennent vjEn,tiennent tjEn,finissent finis,attendent atAd,entendent AtAd,perdent pERd,rendent RAd,vendent vAd,descendent desAd,courent kuR,meurent m9R,ouvrent uvR,rient Ri,sont sN,ont N,vont vN,font fN"
+).split(",").map(s=>s.split(" ")));
+const Vw="aeiouyàâäéèêëîïôöùûüœ";
+const RULES = [
+ [/^ex(?=[aeiouyéèê])/,"Egz"],[/^e(?=x)/,"E"],
+ [/aî/,"E"],[/aient$|ais$|ait$|aie$|aies$|aits$|aix$/,"E"],
+ [/ai[nm](?![aeiouyhnméèêâ])/,"I"],[/aill|ail/,"aj"],[/ay(?=[aeioué])/,"Ej"],[/a[iy]/,"E"],
+ [/eau|au/,"o"],[/aoû|aou/,"au"],
+ [/an(?![aeiouyhnéèêâ])|am(?=[pb])/,"A"],[/[aàâ]/,"a"],
+ [/ei[nm](?![aeiouyn])/,"I"],[/eill|eil/,"Ej"],[/e[iy]/,"E"],
+ [/euill|euil|oeil|(?<=[cg])ueil/,"9j"],[/oeu(?=[rfv])|eu(?=[rlfvbp][^rt]?|n$)(?!x)/,"9"],[/oeu|eû|eu/,"2"],
+ [/(?<=[ié])en(?![aeiouyhnéèêâtc])/,"I"],
+ [/en(?![aeiouyhnéèêâ])|em(?=[pbm])(?!mm)/,"A"],
+ [/(?<=^r)e(?=ss[eo])/,"@"],[/er$|ers$|ez$/,"e"],[/et$|ets$/,"E"],[/e(?=[clfrtpbkmn]$)/,"E"],
+ [/es$|e$/,""],
+ [/e(?=([lmnrstfpc])\1)/,"E"],[/e(?=x)/,"E"],
+ [/e(?=r[bcdfgjklmnpqstvxz])/,"E"],[/e(?=[bcdfglmpqstvz](?![aeiouyhlrâàéèêîïôûœ]|$))(?!gn)/,"E"],[/e(?=st)/,"E"],
+ [/(?<=g)e(?=[aoâ])/,""],[/é/,"e"],[/[èêë]/,"E"],[/e/,"@"],
+ [/[iy][nm](?![aeiouyhnméèêâ])/,"I"],[/(?<=[bcdfgpt][lr])i(?=[aeoéèêuâ])(?!e$|es$)/,"ij"],[/i(?=es?$)/,"i"],
+ [/ill/,"ij"],[/i(?=[aeoéèêuâ])/,"j"],[/[iîï]/,"i"],
+ [/oin(?![aeiouyn])/,"wI"],[/oy(?=[aeiouéèê])/,"waj"],[/o[iîy]/,"wa"],[/ouill|ouil/,"uj"],
+ [/ou(?=es?$)/,"u"],[/(?<![bcdfgpt][lr])ou(?=[aeiéèê])/,"w"],[/o[uûù]/,"u"],
+ [/on(?![aeiouyhnéèêâ])|om(?=[pb])|om$|oms$/,"N"],[/ô/,"o"],[/o(?=[tpsdx]*$)|o(?=s[aeiouyéèê])/,"o"],[/o/,"O"],
+ [/un(?![aeiouyhnéèê])|um(?=[pb])/,"I"],[/uy(?=[aeiouéè])/,"Hij"],[/ui/,"Hi"],[/u(?=es?$)/,"y"],[/(?<![bcdfgpt][lr])u(?=[aeéèêo])/,"H"],[/[uûùü]/,"y"],
+ [/y(?=[aeiouéèê])/,"j"],[/y/,"i"],
+ [/sch|ch(?![rl])/,"S"],[/ch/,"k"],[/cc(?=[eiéèê])/,"ks"],[/sc(?=[eiéèêy])/,"s"],[/cqu|cc/,"k"],[/c(?=[eiéèêyîœ])|ç/,"s"],[/c/,"k"],
+ [/ph|ff|f/,"f"],[/gn/,"J"],[/gu(?=[eiéèêyî])/,"g"],[/gg/,"g"],[/g(?=[eiéèêyî])/,"Z"],
+ [/(?<=[^c])[dtpsxzg]+s?$/,""],[/g/,"g"],[/bb?/,"b"],[/dd?/,"d"],[/h/,""],[/j/,"Z"],[/k/,"k"],[/ll?/,"l"],[/mm?/,"m"],[/nn?/,"n"],
+ [/(?<=^com)p(?=t)/,""],[/pp?/,"p"],[/qu|q/,"k"],[/rr?h?/,"R"],[/ss/,"s"],[/(?<=[aeiouyàâéèêîïôûœ])s(?=[aeiouyàâéèêîïôûœ])/,"z"],[/s/,"s"],
+ [/(?<!s)t(?=ion|iel|ieux|ial)/,"s"],[/tt?h?/,"t"],[/v/,"v"],[/w/,"w"],[/x/,"ks"],[/z+/,"z"],
+].map(([r,p])=>[new RegExp(r.source,"y"),p]);
+function g2p(w){
+  w=w.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"e");
+  if(EXC[w]!==undefined) return EXC[w];
+  let i=0,o="";
+  while(i<w.length){
+    let ok=false;
+    for(const [r,p] of RULES){ r.lastIndex=i; const m=r.exec(w); if(m&&m[0].length){o+=p;i+=m[0].length;ok=true;break;} }
+    if(!ok) i++;
+  }
+  return o;
+}
+const isV=c=>"aiuyeEoO29@AINjwH".includes(c);
+
+/* ───────── 2. Le vocabulaire de la tablée ─────────
+   *mot = h aspiré ; pluriel automatique ; thèmes : m miam, k gamin, a amour et ragots, b bricole */
+const NOMS={
+ m:{
+ m:"gâteau,pâté,rôti,poulet,canard,jambon,fromage,beurre,pain,vin,cidre,café,thé,sucre,sel,poivre,lait,chocolat,biscuit,bonbon,citron,melon,raisin,radis,chou,poireau,navet,oignon,ail,riz,potage,bouillon,boudin,saucisson,civet,saumon,thon,*homard,champignon,marron,flan,sorbet,caramel,nougat,sirop,jus,dessert,repas,goûter,festin,four,plat,verre,couteau,panier,bouchon,oeuf,boeuf,ananas,piment,cornichon,*haricot,miel,foie,gigot,lapin,cassoulet,couscous,croissant,macaron,yaourt",
+ f:"bûche,dinde,tarte,crème,sauce,soupe,purée,salade,carotte,tomate,patate,frite,pomme,poire,prune,pêche,fraise,cerise,orange,banane,noix,noisette,châtaigne,olive,huile,farine,pâte,brioche,crêpe,gaufre,glace,mousse,confiture,moutarde,saucisse,côtelette,volaille,truite,moule,huître,crevette,quiche,pizza,tartine,assiette,fourchette,cuillère,casserole,louche,marmite,bouteille,carafe,cuisine,faim,soif,recette,gourmandise,truffe,galette,mandarine,lentille,courge,betterave,endive,raclette,fondue"},
+ k:{
+ m:"dinosaure,monstre,robot,ballon,vélo,train,camion,bateau,avion,château,chevalier,dragon,pirate,trésor,fantôme,géant,lutin,renne,traîneau,sapin,cadeau,jouet,jeu,dessin,slip,prout,caca,pipi,chat,chien,cheval,cochon,mouton,ours,loup,renard,lion,singe,éléphant,crocodile,pingouin,*hibou,oiseau,poisson,requin,crapaud,escargot,papillon,*hamster,dentifrice,doudou,copain,maître,clown,bisou,pyjama,père,bonhomme,rat,âne,coq,mammouth,cactus,volcan,toboggan",
+ f:"crotte,fée,sorcière,princesse,poupée,bille,voiture,fusée,moto,école,maîtresse,copine,récré,licorne,girafe,baleine,vache,poule,grenouille,souris,araignée,fourmi,mouche,abeille,tortue,limace,chèvre,trottinette,luge,neige,boule,cabane,bêtise,grimace,dent,couche,culotte,chaussette,botte,moustache,étoile,lune,planète,flûte,trompette,cloche,peluche,sucette,puce,oreille,bouche,langue,tête,fesse"},
+ a:{
+ m:"mari,amour,mariage,divorce,secret,amant,voisin,facteur,docteur,notaire,curé,baiser,fiancé,bébé,cousin,frère,oncle,neveu,parrain,beau-frère,héritage,testament,mensonge,scandale,rendez-vous,coeur,régime,parfum,bijou,collier,manteau,chapeau,coiffeur,boulanger,garçon,homme,ami,ennemi,gendre,prénom,passé,téléphone,portable,message,ménage,argent,salaire",
+ f:"femme,fille,mère,soeur,tante,cousine,nièce,voisine,belle-mère,marraine,boulangère,infirmière,robe,bague,perruque,valise,lettre,histoire,rumeur,dispute,surprise,famille,fiancée,jalousie,honte,larme,photo,fête,soirée,danse,chanson,maîtresse,rupture,vérité,confidence,fortune,dame,amie,messe,visite,naissance"},
+ b:{
+ m:"marteau,tournevis,clou,boulon,moteur,garage,toit,mur,robinet,tuyau,lavabo,radiateur,escalier,balcon,plafond,parquet,tapis,placard,tiroir,lit,canapé,fauteuil,rideau,carton,seau,balai,sac,jardin,arbre,tronc,bois,feu,charbon,tracteur,camping,pneu,volant,permis,travail,bureau,ordinateur,câble,bouton,outil,fil,fusil,ciment,trou,puits,pont,tonneau,bidon,poteau,ascenseur,parking,bricolage,chantier,crochet,cadenas,contrat,impôt",
+ f:"perceuse,scie,vis,pince,colle,peinture,échelle,cave,porte,fenêtre,serrure,clé,cheminée,chaudière,lampe,ampoule,prise,table,chaise,armoire,commode,étagère,douche,baignoire,machine,poubelle,brouette,tondeuse,pelle,planche,poutre,brique,tuile,cabine,remorque,roue,batterie,essence,facture,caravane,tente,voile,corde,ficelle,boîte,caisse,poussière,fuite,panne,usine,route,rue"},
+ _:{
+ m:"jour,matin,soir,été,hiver,automne,printemps,moment,temps,siècle,an,mois,monde,pays,village,coin,bout,bord,fond,centre,ciel,soleil,vent,nuage,orage,lac,champ,chemin,sable,rocher,port,quai,métro,taxi,bus,hôtel,musée,théâtre,cinéma,film,livre,journal,mot,nom,chiffre,problème,projet,plan,bruit,silence,cri,rire,rêve,sommeil,réveil,dos,bras,pied,doigt,nez,oeil,ventre,cou,genou,menton,sang,rhume,cheveu,corps,président,ministre,policier,voleur,juge,roi,prince,soldat,peintre,chanteur,acteur,client,patron,chef,paysan,marin,pape,vieux,groupe,match,stade,but,tennis,piano,violon,tambour,papier,stylo,crayon,timbre,colis,billet,ticket,prix,marché,magasin,cirque,savon,peigne,rasoir,miroir,gant,pull,pantalon,costume,noeud,talon,soulier,pigeon,merle,rideau,tableau,pot,vase,bocal,coup,choc,tour,pari,truc,machin,tas,rang,accident,avocat,dimanche,lundi,samedi,poème,refrain",
+ f:"nuit,année,semaine,heure,minute,seconde,saison,vie,mort,terre,mer,plage,île,montagne,forêt,rivière,colline,pluie,tempête,ville,maison,place,église,gare,banque,poste,mairie,pharmacie,piscine,ferme,prison,radio,télé,musique,note,voix,parole,phrase,page,question,réponse,idée,raison,chance,force,peur,colère,joie,main,jambe,gorge,barbe,peau,épaule,hanche,cheville,chemise,jupe,veste,écharpe,ceinture,casquette,montre,lunette,chaussure,semelle,poche,serviette,nappe,bougie,guirlande,lumière,ombre,couleur,ligne,liste,carte,course,balle,équipe,médaille,victoire,reine,actrice,chanteuse,police,armée,guerre,paix,loi,grève,herbe,fleur,rose,feuille,racine,branche,vague,barque,mode,chose,affaire,part,fois,bande,troupe,carrière,poudre,plume,pile,chaîne,pierre,marche,manche,panthère,guitare,fuite,crise,toux,grippe,fièvre"}
+};
+const PLUR="gens,vacances,parents,enfants,cheveux,yeux,travaux,chevaux,journaux,ciseaux,toilettes,lunettes,grands-parents,amis,invités,jumeaux,fiançailles,pâtes,épinards,rillettes";
+const ADJ="noir/noire,blanc/blanche,vert/verte,bleu/bleue,gris/grise,rouge,jaune,rose,brun/brune,chaud/chaude,froid/froide,tiède,sec/sèche,mouillé/mouillée,propre,sale,neuf/neuve,cassé/cassée,perdu/perdue,content/contente,triste,fâché/fâchée,jaloux/jalouse,amoureux/amoureuse,malade,fatigué/fatiguée,fou/folle,sage,bête,drôle,bizarre,étrange,célèbre,riche,pauvre,plein/pleine,vide,lourd/lourde,léger/légère,dur/dure,mou/molle,cuit/cuite,cru/crue,salé/salée,sucré/sucrée,brûlé/brûlée,pourri/pourrie,délicieux/délicieuse,plat/plate,rond/ronde,carré/carrée,pointu/pointue,poilu/poilue,chauve,barbu/barbue,nu/nue,maigre,mince,énorme,minuscule,sourd/sourde,muet/muette,aveugle,poli/polie,méchant/méchante,gentil/gentille,timide,têtu/têtue,honnête,secret/secrète,caché/cachée,ouvert/ouverte,fermé/fermée,gratuit/gratuite,cher/chère,rare,normal/normale,moderne,ancien/ancienne,français/française,anglais/anglaise,belge,suisse,électrique,magique,suspect/suspecte,innocent/innocente,mort/morte,vivant/vivante,prêt/prête,pressé/pressée,tranquille,seul/seule,marié/mariée,enceinte/enceinte,ivre,puni/punie,parfait/parfaite,ridicule,superbe,moche,fragile,solide,rapide,lent/lente";
+const BEF="petit/petite,grand/grande,gros/grosse,beau/belle,joli/jolie,vieux/vieille,bon/bonne,mauvais/mauvaise,faux/fausse,vrai/vraie,premier/première,dernier/dernière,pauvre/pauvre,autre/autre,même/même";
+/* verbes en -er réguliers */
+const VER="mange,chante,danse,parle,regarde,écoute,aime,adore,déteste,embrasse,épouse,trompe,quitte,garde,trouve,cherche,porte,apporte,donne,prête,vole,cache,montre,casse,répare,visse,scie,coupe,colle,ferme,frappe,tape,pousse,tire,lave,frotte,gratte,cuisine,goûte,avale,croque,grille,sale,sucre,brûle,allume,souffle,chuchote,crie,pleure,rigole,ronfle,rêve,tousse,saute,tombe,glisse,monte,entre,rentre,reste,passe,arrive,marche,nage,joue,gagne,chasse,pêche,compte,coûte,raconte,explique,demande,invite,oublie,rate,refuse,accepte,imite,dessine,peint,habite,travaille,téléphone,ramasse,déballe,emballe,décore,commande,chauffe,caresse,chatouille,mord,ressemble,tricote,gronde,réveille,surveille,espionne,accuse,soigne,massacre,transporte,attrape,remplace,installe,dépense,hérite,divorce,fume,trinque";
+/* irréguliers : je|tu|il|nous|vous|ils|imparfait il|participe|infinitif */
+const IRR=`finis|finis|finit|finissons|finissez|finissent|finissait|fini|finir
+prends|prends|prend|prenons|prenez|prennent|prenait|pris|prendre
+mets|mets|met|mettons|mettez|mettent|mettait|mis|mettre
+dis|dis|dit|disons|dites|disent|disait|dit|dire
+lis|lis|lit|lisons|lisez|lisent|lisait|lu|lire
+bois|bois|boit|buvons|buvez|boivent|buvait|bu|boire
+fais|fais|fait|faisons|faites|font|faisait|fait|faire
+vois|vois|voit|voyons|voyez|voient|voyait|vu|voir
+sais|sais|sait|savons|savez|savent|savait|su|savoir
+dors|dors|dort|dormons|dormez|dorment|dormait|dormi|dormir
+pars|pars|part|partons|partez|partent|partait|parti|partir
+sors|sors|sort|sortons|sortez|sortent|sortait|sorti|sortir
+sens|sens|sent|sentons|sentez|sentent|sentait|senti|sentir
+viens|viens|vient|venons|venez|viennent|venait|venu|venir
+tiens|tiens|tient|tenons|tenez|tiennent|tenait|tenu|tenir
+attends|attends|attend|attendons|attendez|attendent|attendait|attendu|attendre
+entends|entends|entend|entendons|entendez|entendent|entendait|entendu|entendre
+perds|perds|perd|perdons|perdez|perdent|perdait|perdu|perdre
+vends|vends|vend|vendons|vendez|vendent|vendait|vendu|vendre
+rends|rends|rend|rendons|rendez|rendent|rendait|rendu|rendre
+cours|cours|court|courons|courez|courent|courait|couru|courir
+ouvre|ouvres|ouvre|ouvrons|ouvrez|ouvrent|ouvrait|ouvert|ouvrir
+achète|achètes|achète|achetons|achetez|achètent|achetait|acheté|acheter
+appelle|appelles|appelle|appelons|appelez|appellent|appelait|appelé|appeler
+promène|promènes|promène|promenons|promenez|promènent|promenait|promené|promener
+crois|crois|croit|croyons|croyez|croient|croyait|cru|croire
+ris|ris|rit|rions|riez|rient|riait|ri|rire`;
+const FIN=[ /* avoir, être, verbes suivis d'un infinitif */
+ ["h","ai|as|a|avons|avez|ont"],["h","avais|avais|avait|avions|aviez|avaient"],["h","aurai|auras|aura|aurons|aurez|auront"],
+ ["e","suis|es|est|sommes|êtes|sont"],["e","étais|étais|était|étions|étiez|étaient"],["e","serai|seras|sera|serons|serez|seront"],
+ ["m","vais|vas|va|allons|allez|vont"],["m","veux|veux|veut|voulons|voulez|veulent"],["m","peux|peux|peut|pouvons|pouvez|peuvent"],["m","dois|dois|doit|devons|devez|doivent"]];
+const PRENOMS="paul,marie,léo,julie,simon,lucie,rené,denise,gérard,monique,hugo,chloé,martin,sophie,michel,nicole,papa,maman,papi,mamie,tonton,tata,paris,lyon,marseille,brest,toulouse,noël";
+
+const LEX=[], CLS=[], CID={};
+function cls(k){ if(!(k in CID)){CID[k]=CLS.length;
+   const [cat,sub="",need=""]=k.split("."); CLS.push({k,cat,sub,need});} return CID[k]; }
+const SEEN=new Set();
+function add(t,c,th="_",ph,asp=false,extra=0){
+  const key=t+"|"+c; if(SEEN.has(key))return; SEEN.add(key);
+  ph=ph||t.split("-").map(g2p).join(""); if(!ph)return;
+  LEX.push({t,ph,c:cls(c),v:isV(ph[0])&&!asp,th,x:extra});
+}
+const plur=w=>/[sxz]$/.test(w)?w:/(eau|au|eu|[bh]ou)$/.test(w)&&!/(bleu|pneu|clou|trou)$/.test(w)?w+"x":/al$/.test(w)?w.slice(0,-1)+"ux":w+"s";
+(function build(){
+  const multi=(s,c,th)=>s.split(",").forEach(w=>add(w,c,th));
+  for(const th in NOMS) for(const g of "mf") for(let w of NOMS[th][g].split(",")){
+    const asp=w[0]==="*"; if(asp)w=w.slice(1);
+    add(w,"N."+g,th,null,asp);
+    if(!/^(sel|poivre|soif|faim|vin|an|part|fuite)$/.test(w)) { const p=plur(w); if(!w.includes("-")) add(p,"N.p",th,/aux$/.test(p)||w==="oeuf"||w==="boeuf"||w==="oeil"?null:g2p(w),asp,.3); }
+  }
+  multi(PLUR,"N.p");
+  for(const p of ADJ.split(",")){ let[m,f=m]=p.split("/"); if(m!=="enceinte")add(m,"A.m"); add(f,"A.f"); if(m!=="enceinte")add(plur(m),"A.p","_",/aux$/.test(plur(m))?null:g2p(m),false,.3);
+    if(/(é|i|u|t)$/.test(m)&&/é|cuit|perdu|caché|puni|ouvert|marié/.test(m)) add(m,"K.m"); }
+  for(const p of BEF.split(",")){ const[m,f]=p.split("/"); add(m,m==="beau"||m==="vieux"?"B.m.C":"B.m"); add(f,"B.f"); add(plur(m),"B.p","_",g2p(m),false,.3); }
+  for(const v of VER.split(",")){
+    if(v==="peint"){["peins","peins","peint"].forEach((t,i)=>add(t,"Vt."+(i+1)));add("peint","K.m");add("peindre","I");continue;}
+    if(v==="mord"){["mords","mords","mord"].forEach((t,i)=>add(t,"Vt."+(i+1)));add("mordu","K.m");add("mordre","I");continue;}
+    const r=v.slice(0,-1),g=/g$/.test(r)?r+"e":/c$/.test(r)?r.slice(0,-1)+"ç":r,ph=g2p(v);
+    add(v,"Vt.1");add(v+"s","Vt.2","_",ph);add(v,"Vt.3");add(g+"ons","Vt.4");add(r+"ez","Vt.5");add(v+"nt","Vt.6","_",ph);
+    add(g+"ait","Vt.3");add(g+"ais","Vt.1","_",g2p(g+"ait"),false,.4);add(g+"aient","Vt.6","_",g2p(g+"ait"),false,.3);
+    add(r+"é","K.m");add(r+"er","I");
+  }
+  for(const l of IRR.split("\n")){ const f=l.split("|");
+    for(let i=0;i<6;i++) add(f[i],"Vt."+(i+1)); add(f[6],"Vt.3"); add(f[6].slice(0,-1)+"s","Vt.1","_",g2p(f[6]),false,.4); add(f[7],"K.m"); add(f[8],"I"); }
+  for(const[k,l] of FIN) l.split("|").forEach((t,i)=>add(t,"V"+k+"."+(i+1)));
+  add("faut","Vm.3");add("été","K.m");add("eu","K.m");add("allé","K.m");add("aller","I");add("être","I");add("avoir","I");add("mourir","I");add("mort","K.m");
+  multi(PRENOMS,"X");add("quelqu'un","X","_","kElkI");add("personne","X");add("est-ce","Ec","_","Es",false,.5);add("qu'est-ce","Ec","_","kEs",false,.5);
+  multi("un,mon,ton,son,notre,votre,chaque","D.m"); multi("ce","D.m.C"); add("cet","D.m.V","_","sEt"); add("le","Dl.m.C");
+  multi("une,notre,votre,cette,chaque","D.f"); multi("la,ma,ta,sa","D.f.C"); add("l'","D.m.V","_","l"); add("l'","D.f.V","_","l");
+  multi("mes,tes,ses,ces,nos,vos,deux,trois,quatre,cinq,quelques,mille","D.p"); add("les","Dl.p");
+  add("du","Dk.m.C");add("au","Dk.m.C");add("des","Dk.p");add("aux","Dk.p");
+  add("je","S.1.C");add("j'","S.1.V","_","Z");multi("tu","S.2");multi("il,elle,on,ça,qui","S.3");add("c'","Sc.3.V","_","s");add("ce","Sc.3.C");multi("nous","S.4");multi("vous","S.5");multi("ils,elles","S.6");
+  for(let p=1;p<=7;p++){
+    for(const w of p===1?["me"]:p===2?["te"]:p===3||p===6?["me","te","se"]:p===7?["me","te","se"]:[]){ add(w,"O."+p+".C"); add(w[0]+"'","O."+p+".V","_",w[0]); }
+    if(p===4)add("nous","O.4"); if(p===5)add("vous","O.5");
+    if([3,6].includes(p)){add("nous","O."+p);add("vous","O."+p);}
+    add("le","O."+p+".C");add("la","O."+p+".C");add("l'","O."+p+".V","_","l");add("les","O."+p);add("lui","O."+p);add("en","O."+p);add("y","O."+p,"_",null,false,.6);
+    if(p<7){add("ne","G."+p+".C");add("n'","G."+p+".V","_","n");}
+  }
+  multi("dans,sur,sous,avec,sans,pour,chez,par,contre,entre,derrière,devant,après,avant,vers,comme,pendant","P"); add("à","Pa");add("de","Pa..C");add("d'","P..V","_","d");add("en","Pe");
+  multi("moi,toi,lui,elle,nous,vous,eux","T");
+  multi("et,mais,ou,car,donc,si,quand,parce","C"); add("s'","C..V","_","s",false,1);add("que","Q..C");add("qu'","Q..V","_","k");
+  multi("pas,plus,trop,bien,encore,toujours,jamais,déjà,ici,là,demain,hier,aujourd'hui,vraiment,souvent,ensemble,tout,rien,mal,mieux,vite,dehors,dedans,partout,ailleurs,beaucoup,peut-être,enfin,seulement,presque,dessus,dessous","R");
+  multi("très,trop,si,plus","Rt"); multi("où,comment,pourquoi,combien","W"); multi("quoi","T");
+  multi("oui,non,ah,oh,bonjour,bonsoir,merci,pardon,zut,chut,bravo,salut,allô,voilà,attention","J",);
+})();
+["START","END","U","U..V"].forEach(cls);
+
+/* ───────── 3. Une grammaire de fin de repas ───────── */
+const T={
+ START:{Ec:.4,D:0,Dl:0,Dk:.7,X:.3,S:0,Sc:0,J:.4,R:1.2,W:.4,N:2.6,P:1,Pa:1.2,Pe:1.4,C:1.4,Q:2.2,I:1.8,B:2.6,T:1.6,A:3},
+ N:{P:.2,Pa:.1,Pe:.4,Dk:.4,C:.5,Q:.7,R:.7,Rt:1,END:0,S:2.2,Sc:2.2,D:2.4,Dl:2.4,X:2.2,W:2,J:2,T:2.5,I:3.5},
+ A:{P:.3,Pa:.3,Pe:.6,Dk:.7,C:.4,Q:.9,R:1,END:0,S:2.2,Sc:2.2,D:2.5,Dl:2.5,J:2,W:2,X:2.5},
+ X:{P:.5,Pa:.6,Pe:.7,Dk:1,C:.4,Q:1,R:.9,END:.1,S:1.4,Sc:1.4,D:2.4,Dl:2.4,X:2.2,J:1.5,W:1.5},
+ Vt:{D:0,Dl:0,Dk:.2,P:.3,Pa:.3,Pe:.5,R:.3,Rt:1.2,X:.8,C:.7,Q:.6,END:.2,W:.8,T:2,J:2,N:2.6,I:3},
+ Vh:{D:.1,Dl:.3,Dk:.3,K:.1,R:.5,Rt:1.5,N:1.6,X:2,END:1.6,P:2,Pa:1.4,C:2,Q:2},
+ Ve:{A:.1,K:.3,D:.3,Dl:.4,Dk:.7,P:.3,Pa:.5,Pe:.5,R:.3,Rt:.2,X:.9,T:1,W:.6,END:1.4,C:2,Q:2.2,N:2.8},
+ Vm:{I:.1,O:.3,D:1,Dl:1,Dk:.5,R:.7,P:1,Pa:.8,Q:1,END:1.2,C:1.6,W:1,X:1.8},
+ I:{D:0,Dl:0,Dk:.2,P:.3,Pa:.3,Pe:.5,R:.3,X:.9,C:.6,Q:1,END:0,W:1.4,N:2.6,T:2},
+ K:{D:.1,Dl:.1,Dk:.2,P:.2,Pa:.2,Pe:.4,R:.4,END:0,X:.9,C:.6,Q:.8,W:1.2,N:2.6},
+ P:{D:.1,Dl:.1,X:.4,N:2,T:.4,I:1.6,O:1.8,B:1.8,W:3},
+ Pa:{D:.1,X:.4,N:1.5,T:.5,I:.6,O:1,B:1.8,Dl:.3,W:2.5},
+ Pe:{N:1.3,X:1,I:3},
+ T:{END:0,P:.6,Pa:.7,C:.5,R:.9,S:1,Sc:1.2,J:2,Q:1.2,D:2.6,Dl:2.6},
+ C:{D:.1,Dl:.1,Dk:.6,X:.4,S:0,Sc:.1,T:.9,R:1.2,P:1,Pa:1.2,N:1.8,W:1,J:1.5,Q:2,I:2.2,A:1.6},
+ Q:{S:0,Sc:.1,D:.1,Dl:.1,X:.3,Dk:1.8},
+ R:{D:.4,Dl:.4,Dk:.5,P:.4,Pa:.4,Pe:.5,A:.6,R:1.3,END:0,C:.5,Q:1,I:1.4,K:.7,S:1.2,Sc:1.2,X:1.2,W:1.5},
+ Ec:{Q:-.4},
+ Rt:{A:0,B:.8,R:.7},
+ W:{S:.5,Sc:1,D:.9,Dl:.9,END:.7,X:1.2,Ve:.3,Vm:.5,Q:1.5},
+ J:{D:.4,Dl:.4,S:.3,Sc:.3,X:.4,J:1,END:0,C:.6,W:.5,P:1,Pa:1.2,R:1,Q:1.6,N:2.4},
+};
+const BAD=6;
+function trans(a,b){
+  const A=a.cat,B=b.cat;
+  if(A==="U"||B==="U") return A==="START"||B==="END"?0:.6;
+  const fin=B[0]==="V", sg=s=>s==="p";
+  if(A==="D"||A==="Dl"||A==="Dk"||A==="B"){
+    if(B==="N") return a.sub===b.sub?0:BAD;
+    if(B==="B"&&A!=="B") return a.sub===b.sub?.4:BAD;
+    return BAD;
+  }
+  if(A==="S"){ if(fin) return a.sub===b.sub?0:BAD; if(B==="O") return a.sub===b.sub?.5:BAD; if(B==="G") return a.sub===b.sub?.3:BAD; return BAD+1; }
+  if(A==="Sc") return B==="Ve"&&(b.sub==="3"||b.sub==="6"&&a.need==="C")?(a.need==="C"&&b.sub==="3"?1:0):BAD+1;
+  if(A==="O"){ if(b.sub===a.sub&&fin) return .1; if(a.sub==="7"&&B==="I") return .1; return BAD+1; }
+  if(A==="G"){ if(b.sub===a.sub&&fin) return 0; if(b.sub===a.sub&&B==="O") return .5; return BAD+1; }
+  if(A==="N"||A==="A"||A==="X"){
+    const p=a.sub==="p"?"6":"3";
+    if(fin) return b.sub===p?.3:BAD;
+    if(B==="O") return b.sub===p?1.1:BAD;
+    if(B==="G") return b.sub===p?.7:BAD;
+    if(B==="A") return A==="N"?(a.sub===b.sub?.4:BAD):A==="A"&&a.sub===b.sub?2.4:BAD;
+  }
+  if(A==="START"&&fin) return b.sub==="5"?1.4:BAD;
+  if(A==="C"&&fin) return b.sub==="3"||b.sub==="6"?1.6:BAD;
+  if((A==="W")&&fin&&B!=="Vt") return .5;
+  if(A==="Ve"&&(B==="A"||B==="K")){ const pl=+a.sub>3; if(b.sub==="p"?!pl:pl&&B==="A") return BAD; }
+  if(A==="Pa"&&B==="Dl") return b.need==="C"||b.sub==="p"?BAD:.3;
+  if((A==="P"||A==="Pe")&&B==="Dk") return BAD;
+  if(B==="O"&&b.sub!=="7") return BAD;
+  const r=T[A]&&T[A][B]; return r===undefined?BAD:r;
+}
+const NC=CLS.length, TR=new Float32Array(NC*NC);
+for(let i=0;i<NC;i++)for(let j=0;j<NC;j++)TR[i*NC+j]=1.25*trans(CLS[i],CLS[j]);
+
+/* ───────── 4. Ressemblance entre deux sons ───────── */
+const PH="aiuyeEoO29@AINpbtdkgfvszSZmnJlRjwH", PI=Object.fromEntries([...PH].map((c,i)=>[c,i]));
+const VF={i:[0,0,0,0],y:[0,.3,1,0],u:[0,2,1,0],e:[1,0,0,0],E:[1.6,.2,0,0],"2":[1,.6,1,0],"9":[1.6,.6,1,0],"@":[1.3,.7,.7,0],o:[1,2,1,0],O:[1.6,1.8,1,0],a:[2.6,1,0,0],I:[1.9,.3,0,1],A:[2.5,1.7,.3,1],N:[1.4,2,1,1]};
+const CF={p:[0,0,0],b:[0,0,1],t:[2,0,0],d:[2,0,1],k:[4,0,0],g:[4,0,1],f:[.7,1,0],v:[.7,1,1],s:[2.2,1.2,0],z:[2.2,1.2,1],S:[3,1.2,0],Z:[3,1.2,1],m:[0,1.6,1.4],n:[2,1.6,1.4],J:[3,1.6,1.4],l:[2,2.2,1.4],R:[4,2.1,1.2],j:[3,2.7,1.4],w:[1,2.8,1.4],H:[2.4,2.8,1.4]};
+const NP=PH.length, SUB=new Float32Array(NP*NP), DEL=new Float32Array(NP), INS=new Float32Array(NP);
+for(const a of PH){ DEL[PI[a]]=a==="@"?.12:"HjwlR".includes(a)?.75:1; INS[PI[a]]=a==="@"?.12:"Hjw".includes(a)?.7:1.05;
+ for(const b of PH){ let d; const x=VF[a],y=VF[b],p=CF[a],q=CF[b];
+  if(a===b)d=0; else if(x&&y) d=Math.min(1.5,.42*Math.abs(x[0]-y[0])+.32*Math.abs(x[1]-y[1])+.12*Math.abs(x[2]-y[2])+.4*Math.abs(x[3]-y[3]));
+  else if(p&&q) d=Math.min(1.5,.2*Math.abs(p[0]-q[0])+.42*Math.abs(p[1]-q[1])+.32*Math.abs(p[2]-q[2])+.08);
+  else { d=1.9; if("iu y".includes(a)&&"jwH".includes(b)||"iuy".includes(b)&&"jwH".includes(a)) d=.4; }
+  SUB[PI[a]*NP+PI[b]]=d; } }
+
+/* ───────── 5. Les convives ───────── */
+const GUESTS=[
+ {id:"roger",n:"Papi Roger",q:"n'a pas mis son sonotone",d:"Les sons aigus (s, f, ch, t, p) lui passent au-dessus.",ear:p=>"sfStpkzZ".includes(p)?.4:.05,th:"_"},
+ {id:"odile",n:"Tante Odile",q:"n'a pas fini de manger",d:"Entend de la nourriture partout.",th:"m",ear:()=>.07},
+ {id:"leo",n:"Léo, 6 ans",q:"zozote",d:"Dit « s » pour « ch », « z » pour « j ». Pense aux animaux et aux gros mots.",th:"k",mouth:{S:"s",Z:"z"},ear:()=>.06},
+ {id:"ines",n:"Inès",q:"regarde son téléphone",d:"Rate un bout de la phrase et recolle le reste.",th:"_",drop:1,ear:()=>.03},
+ {id:"marc",n:"Tonton Marc",q:"parle la bouche pleine",d:"Ses consonnes sortent en bouillie.",th:"b",mush:.3,ear:()=>.05},
+ {id:"jo",n:"Mamie Jo",q:"flaire le ragot",d:"Entend des mariages, des secrets et des divorces.",th:"a",ear:()=>.07},
+ {id:"bruno",n:"Bruno",q:"a le nez bouché",d:"Dit « b » pour « m », « d » pour « n ».",th:"b",mouth:{m:"b",n:"d",A:"a",N:"o",I:"E",J:"g"},prob:.6,ear:()=>.05},
+ {id:"camille",n:"Camille",q:"écoute vraiment",d:"La seule. Placez-la bien.",th:"_",calm:1,ear:()=>0},
+];
+const LEVELS=[{n:"Messe basse",f:.45,j:.35},{n:"Repas normal",f:.85,j:.7},{n:"Après le digestif",f:1.45,j:1.1}];
+
+function near(p,rnd){ // un son voisin, tiré au sort selon la ressemblance
+  const i=PI[p]; let tot=0; const w=[];
+  for(let k=0;k<NP;k++){ const d=SUB[i*NP+k]; const x=k===i||d>1?0:Math.exp(-4*d); w.push(x); tot+=x; }
+  let r=rnd()*tot; for(let k=0;k<NP;k++){ r-=w[k]; if(r<=0&&w[k]) return PH[k]; } return p;
+}
+function channel(ph,mouth,ear,lv,rnd){ // de la bouche de l'un à l'oreille de l'autre
+  let s=[...ph].map(p=>[p,p]); // [son d'origine, son qui arrive]
+  if(mouth){ const pr=mouth.prob||1;
+    if(mouth.mouth) s=s.map(([o,p])=>[o,mouth.mouth[p]&&rnd()<pr?mouth.mouth[p]:p]);
+    if(mouth.mush) s=s.map(([o,p])=>[o,!VF[p]&&rnd()<mouth.mush*lv.f?near(p,rnd):p]); }
+  if(ear.drop&&s.length>13){ const n=2+Math.floor(rnd()*2.4), i=2+Math.floor(rnd()*(s.length-n-3)); for(let k=i;k<i+n;k++) s[k][1]=""; }
+  const base=ear.calm?.012:.05, out=[];
+  for(const [o,p] of s){ if(!p){out.push([o,""]);continue;}
+    const pr=(base+ear.ear(p))*lv.f, r=rnd();
+    if(r<pr*.12) {out.push([o,""]);continue;}
+    if(r>1-pr*.12) out.push(["","aeiuotlRmd"[Math.floor(rnd()*10)]]);
+    out.push([o,r<pr?near(p,rnd):p]); }
+  return out;
+}
+
+/* ───────── 6. L'oreille : retrouver des mots dans une suite de sons ───────── */
+const LAM=2, WORD=.95;
+function decode(ph,extra,theme,jit,rnd){
+  const P=[...ph].map(c=>PI[c]), n=P.length, L=extra.length?LEX.concat(extra):LEX;
+  const best=new Float32Array((n+1)*NC).fill(1e9), bk=new Array((n+1)*NC);
+  const st=CID.START,en=CID.END; best[st]=0;
+  const jt={}, jo=w=>jt[w.ph]??(jt[w.ph]=-jit*Math.log(1-rnd()*.98)*(w.ph.length<3?.45:.9));
+  const words=L.map(w=>({w,p:w.p||(w.p=[...w.ph].map(c=>PI[c])),b:WORD+w.x*.8-(theme!=="_"&&w.th===theme?1.5:0)+(w.th==="_"?0:.05)+jo(w)-(w.mine?.2:0)}));
+  const s0=new Float32Array(NC*2), f0=new Int16Array(NC*2);
+  let row=new Float32Array(48),nx=new Float32Array(48);
+  const zt=[PI.z,PI.t,PI.n];
+  for(let i=0;i<n;i++){
+    let floor=1e9; for(let c=0;c<NC;c++) floor=Math.min(floor,best[i*NC+c]);
+    if(floor>1e8) continue;
+    for(let c=0;c<NC;c++) for(let v=0;v<2;v++){
+      let m=1e9,f=-1;
+      for(let p=0;p<NC;p++){ const b=best[i*NC+p]; if(b>floor+9)continue; const nd=CLS[p].need;
+        const x=b+TR[p*NC+c]+(nd==="C"&&v||nd==="V"&&!v?BAD:0); if(x<m){m=x;f=p;} }
+      s0[c*2+v]=m;f0[c*2+v]=f; }
+    for(const o of words){ const w=o.w,k=w.c*2+(w.v?1:0),s=s0[k]+o.b; if(s>floor+10) continue;
+      const q=o.p,l=q.length,m=Math.min(n-i,l+2);
+      row[0]=0; for(let x=1;x<=m;x++) row[x]=row[x-1]+(x===1&&w.v&&i>0&&zt.includes(P[i])?.12:INS[P[i+x-1]]);
+      for(let y=1;y<=l;y++){ const a=q[y-1]; nx[0]=row[0]+DEL[a]; let mn=nx[0];
+        for(let x=1;x<=m;x++){ const z=Math.min(row[x-1]+SUB[a*NP+P[i+x-1]],row[x]+DEL[a],nx[x-1]+INS[P[i+x-1]]); nx[x]=z; if(z<mn)mn=z; }
+        const t=row;row=nx;nx=t; if(mn*LAM+s>floor+11){row[0]=1e9;for(let x=1;x<=m;x++)row[x]=1e9;break;} }
+      for(let x=1;x<=m;x++){ const c=s+LAM*row[x],z=(i+x)*NC+w.c; if(c<best[z]){best[z]=c;bk[z]=[i,f0[k],w];} }
+    }
+  }
+  let m=1e9,c=-1; for(let p=0;p<NC;p++){const x=best[n*NC+p]+TR[p*NC+en]+(CLS[p].need?BAD:0); if(x<m){m=x;c=p;}}
+  const out=[]; let i=n; while(i>0){ const b=bk[i*NC+c]; if(!b)break; out.unshift(b[2]); i=b[0]; c=b[1]; }
+  return out;
+}
+
+/* ───────── 7. Écrire, lire, comparer ───────── */
+const BYT={}; LEX.forEach(w=>(BYT[w.t]=BYT[w.t]||[]).push(w));
+function nombre(n){ const U="zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split(" "),D=["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+  if(n<20)return U[n]; if(n<100){const d=Math.floor(n/10),r=d===7||d===9?n-d*10+10:n%10; return D[d]+(r===0?"":(r===1||r===11)&&d<8?" et "+U[r]:"-"+U[r]);}
+  if(n<1000){const c=Math.floor(n/100);return (c>1?U[c]+" ":"")+"cent"+(n%100?" "+nombre(n%100):"");}
+  if(n<1e6){const m=Math.floor(n/1000);return (m>1?nombre(m)+" ":"")+"mille"+(n%1000?" "+nombre(n%1000):"");} return "beaucoup"; }
+function parse(txt){
+  const end=(txt.trim().match(/([?!…]|\.\.\.)\s*$/)||[])[1]||".";
+  const t=txt.toLowerCase().replace(/\d+/g,m=>" "+nombre(+m)+" ").replace(/[’`´]/g,"'").replace(/œ/g,"oe").replace(/%/g," pour cent ").replace(/€/g," euros ").replace(/[^a-zà-öø-ÿ'\- ]/g," ");
+  const words=[];
+  for(let chunk of t.split(/[\s]+/)){ if(!chunk)continue;
+    if(BYT[chunk]){words.push(chunk);continue;}
+    for(let part of chunk.split("-")) while(part){ if(BYT[part]||part==="aujourd'hui"){words.push(part);break;}
+      const m=part.match(/^((?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu|quelqu|presqu)')(.*)$/); if(m){words.push(m[1]);part=m[2];} else {part=part.replace(/'/g,"");if(part)words.push(part);break;} } }
+  const seen={};
+  let av=null; // un mot inconnu après « un » ou « ma » est sûrement un nom
+  const devine=w=>{ const c=av&&CLS[av.c]; return /'$/.test(w)?"U..V":c&&"DlkB".includes(c.cat[0])&&c.sub?"N."+c.sub:"U"; };
+  const ws=words.map(w=>{ const o=mot(w); if(o)av=o; return o; }).filter(Boolean);
+  function mot(w){ if(BYT[w]) return BYT[w][0]; if(seen[w])return seen[w];
+    const ph=/'$/.test(w)?({"jusqu'":"Zysk","lorsqu'":"lORsk","puisqu'":"pHisk","quelqu'":"kElk","presqu'":"pREsk"})[w]:g2p(w);
+    return ph?seen[w]={t:w,ph,c:CID[devine(w)],v:isV(ph[0]),th:"_",x:.4,mine:1}:null; }
+  return {ws,end,extra:Object.values(seen)};
+}
+const LIZ=/^(les|des|mes|tes|ses|ces|nos|vos|aux|deux|trois|nous|vous|ils|elles|très|dans|sans|chez|petits|grands|gros|quelques)$/,LIN=/^(un|mon|ton|son|on|en|bon)$/,LIT=/^(est|petit|grand|quand|cet|sont)$/;
+function sounds(ws){ let o=""; ws.forEach((w,i)=>{ o+=w.ph; const x=ws[i+1]; if(x&&x.v){ if(LIZ.test(w.t))o+="z"; else if(LIN.test(w.t))o+="n"; else if(LIT.test(w.t)&&!/t$/.test(w.ph))o+="t"; } }); return o; }
+const PROPER=new Set(PRENOMS.split(",").filter(p=>!/^(papa|maman|papi|mamie|tonton|tata)$/.test(p)));
+function pretty(ws,end){ let s=""; const caps=ws.map(w=>PROPER.has(w.t)?w.t[0].toUpperCase()+w.t.slice(1):w.t.replace(/oe/g,m=>/^(oeuf|oeil|boeuf|soeur|coeur|noeud|oeufs|boeufs|soeurs|coeurs|noeuds)$/.test(w.t)?"œ":m));
+  return {tokens:caps.map((t,i)=>({t:i?t:t[0].toUpperCase()+t.slice(1),k:ws[i].t,glue:/'$/.test(t)})),end}; }
+const textOf=p=>p.tokens.map(t=>t.t+(t.glue?"":" ")).join("").trim()+(p.end==="."?".":p.end==="…"||p.end==="..."?"…":"\u00a0"+p.end);
+function dist(a,b){ let r=[0]; for(let j=1;j<=b.length;j++)r[j]=r[j-1]+1; for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j-1]+Math.min(1,SUB[PI[a[i-1]]*NP+PI[b[j-1]]]),r[j]+1,q[j-1]+1);r=q;} return r[b.length]; }
+function partie(txt,order,level,rnd=Math.random){ // un convive à la fois : l'animation tourne pendant le calcul
+  const src=parse(txt); if(!src.ws.length) return null;
+  const lv=LEVELS[level], ph0=sounds(src.ws); let cur=src.ws,prev=null,k=0;
+  return { src:pretty(src.ws,src.end), srcPh:ph0,
+   get left(){ const p=sounds(cur); return Math.max(0,Math.round(100*(1-dist(ph0,p)/Math.max(ph0.length,p.length)))); },
+   get voice(){ return sounds(cur); },
+   next(){
+    const g=order[k++], said=sounds(cur), old=cur, A=old.map(w=>w.t); let heard,got,air;
+    for(let e=0;e<2;e++){
+      air=channel(said,prev,g,lv,rnd); heard=air.map(x=>x[1]).join("")||said;
+      got=decode(heard,src.extra,g.th,lv.j*(g.calm?.25:1)*(1+e*.4),rnd); if(!got.length) got=old;
+      if(g.calm||level===0||got.map(w=>w.t).join(" ")!==A.join(" ")) break;
+    }
+    cur=got; prev=g;
+    const B=cur.map(w=>w.t),D=Array.from({length:A.length+1},()=>new Int16Array(B.length+1));
+    for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)D[i][j]=A[i]===B[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+    const same=new Set();let i=0,j=0;while(i<A.length&&j<B.length){if(A[i]===B[j]){same.add(j);i++;j++;}else if(D[i+1][j]>=D[i][j+1])i++;else j++;}
+    const p=pretty(cur,src.end); p.tokens.forEach((t,n)=>t.neuf=!same.has(n));
+    return {g:g.id,air,heard,p,text:textOf(p),same:A.join(" ")===B.join(" ")};
+   } };
+}
+const API={a:"a",i:"i",u:"u",y:"y",e:"e",E:"ɛ",o:"o",O:"ɔ","2":"ø","9":"œ","@":"ə",A:"ɑ̃",I:"ɛ̃",N:"ɔ̃",S:"ʃ",Z:"ʒ",J:"ɲ",R:"ʁ",H:"ɥ"};
+const api=s=>[...s].map(c=>API[c]||c).join("");
+</script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i), RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const PAR=Object.fromEntries(GUESTS.map(g=>[g.id,g]));
+const IDEES=["Mamie a caché les cadeaux dans la baignoire","On mange la dinde à midi, sans attendre Paul","J'ai oublié mes clés chez la boulangère","Le voisin a vendu sa caravane à un dentiste","Le chat a encore dormi dans la crèche","Tu peux me passer le sel et les cornichons ?","Mon cousin veut épouser une chanteuse","Il reste de la bûche au fond du garage","Papa ronfle plus fort que le tracteur","Ne dis rien, mais le rôti est brûlé","La belle-mère de Simon arrive demain matin","Quelqu'un a mangé tous les chocolats du sapin","J'ai rendu ton cadeau au magasin","Le facteur a perdu sa moustache dans la soupe"];
+/* ── état ── */
+let S={ordre:GUESTS.map(g=>g.id),niv:1,son:true,txt:IDEES[0]};
+try{ const o=JSON.parse(localStorage.getItem("bouche-oreille")||"{}");
+ if(Array.isArray(o.ordre)&&o.ordre.length===8&&GUESTS.every(g=>o.ordre.includes(g.id)))S.ordre=o.ordre;
+ if([0,1,2].includes(o.niv))S.niv=o.niv; if(typeof o.son==="boolean")S.son=o.son; if(typeof o.txt==="string"&&o.txt.trim())S.txt=o.txt.slice(0,90);
+}catch(e){}
+const save=()=>{try{localStorage.setItem("bouche-oreille",JSON.stringify(S))}catch(e){}};
+let sel=null,mode="saisie",jeu=0,saute=false,recit=null,sons=false;
+
+/* ── portraits ── */
+const K="#2b1533";
+function tete(id){
+ const o=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`, p=(d,f,e="")=>`<path d="${d}" fill="${f}" ${e}/>`;
+ const base=(sk,ry=23)=>o(14,41,6.5,sk)+o(58,41,6.5,sk)+`<ellipse cx="36" cy="39" rx="21.5" ry="${ry}" fill="${sk}"/>`;
+ const yeux=(y=37,r=2.5)=>o(28,y,r,K)+o(44,y,r,K);
+ const bo=(y=51,w=5,f="#8d1a2a")=>`<ellipse class="bo" cx="36" cy="${y}" rx="${w}" ry="2.2" fill="${f}"/>`;
+ const tr=(d,w=2.2,c=K)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const cour=(c)=>p("M17 21 L15 3 L25 12 L36 1 L47 12 L57 3 L55 21 Q36 14 17 21Z",c);
+ const T={
+ roger:()=>base("#f2c3a0")+o(14,33,6,"#f4f1ee")+o(58,33,6,"#f4f1ee")+o(15,27,4.5,"#f4f1ee")+o(57,27,4.5,"#f4f1ee")+yeux(37,2)+tr("M20 37a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M37 37a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M35 36h2",2)+bo(53)+p("M36 46Q28 44 22 51Q30 53 36 49.500Q42 53 50 51Q44 44 36 46Z","#f4f1ee"),
+ odile:()=>o(36,9,10,"#b3361b")+p("M10 42Q8 13 36 13Q64 13 62 42Q58 25 36 25Q14 25 10 42Z","#b3361b")+base("#f6cdb0")+p("M14 36Q15 15 36 16Q57 15 58 36Q50 23 36 24Q22 23 14 36Z","#b3361b")+yeux()+o(23,47,6,"#ee8f7c")+o(49,47,6,"#ee8f7c")+tr("M24 32q4-3 7 0M41 32q4-3 7 0",1.8)+bo(52,4.5,"#cf2e1c")+o(14,50,3,"#0d6469")+o(58,50,3,"#0d6469"),
+ leo:()=>base("#f7d2b4",22)+p("M14 35L16 22L22 27L25 17L33 25L38 16L44 25L51 18L52 27L58 24L58 35Q48 27 36 28Q24 27 14 35Z","#7a4a21")+cour("#cf2e1c")+yeux(39,3)+o(25,46,1,"#b8764f")+o(47,46,1,"#b8764f")+o(29,47,1,"#b8764f")+bo(52,6)+`<rect x="34" y="49.500" width="3.500" height="2.600" fill="#fff"/>`,
+ ines:()=>p("M8 66Q8 11 36 11Q64 11 64 66Z","#241a2e")+base("#d99a6c")+p("M14 40Q15 14 36 15Q57 14 58 40Q52 25 30 25Q20 28 14 40Z","#241a2e")+tr("M24 39q4 3 8 0M40 39q4 3 8 0",2.4)+bo(51,4)+`<g transform="rotate(-12 54 63)"><rect x="45" y="52" width="14" height="22" rx="2.500" fill="${K}"/><rect x="47" y="54.500" width="10" height="16" fill="#8fe3e6"/></g>`,
+ marc:()=>base("#eebc98")+p("M14 38Q14 65 36 66Q58 65 58 38Q55 47 46 45Q36 42 26 45Q17 47 14 38Z","#5a3216")+o(20,45,6.5,"#e9a688")+o(52,45,6.5,"#e9a688")+cour("#0d6469")+yeux(35)+tr("M23 30h9M40 30h9",3,"#5a3216")+bo(52,6),
+ jo:()=>[[14,30,8],[17,20,8],[26,13,8],[36,10,8],[46,13,8],[55,20,8],[58,30,8]].map(c=>o(...c,"#dcd3ea")).join("")+base("#f4cdb4")+[[21,23,6],[30,19,6],[42,19,6],[51,23,6]].map(c=>o(...c,"#dcd3ea")).join("")+yeux(38)+tr("M24 32q4-4 8-1M40 29q5-3 8 1",1.8)+bo(51,4.5,"#a3215a")+[22,29,36,43,50].map((x,i)=>o(x,[62,65,66,65,62][i],2.8,"#fff",`stroke="${K}" stroke-width=".7"`)).join(""),
+ bruno:()=>base("#f5cbb0")+p("M14 36Q12 14 34 14Q60 12 58 36Q54 27 48 25Q34 30 24 24Q17 28 14 36Z","#e0a63a")+tr("M24 37h8M40 37h8",2.6)+tr("M24 33l7 1M48 33l-7 1",1.6)+bo(53,4.5)+o(36,44,5.5,"#e2432e")+p("M13 57Q36 70 59 57L61 67Q36 78 11 67Z","#0d6469")+tr("M24 63v8M36 66v8M48 63v8",2,"#fffdf8"),
+ camille:()=>p("M11 50Q6 11 36 11Q66 11 61 50Z","#1c1220")+o(12,41,8.5,"#8a5232")+o(60,41,8.5,"#8a5232")+base("#8a5232")+p("M15 36Q15 14 36 15Q57 14 57 36Q56 25 44 24Q26 25 15 36Z","#1c1220")+yeux(38,3)+o(29,37,1,"#fff")+o(45,37,1,"#fff")+tr("M29 48q7 6 14 0",0)+bo(51,5.5,"#d8584a")+o(12,51,2.4,"#f3b52f")+o(60,51,2.4,"#f3b52f"),
+ vous:()=>base("#fff3cf")+cour("#f3b52f")+tr("M17 21L15 3L25 12L36 1L47 12L57 3L55 21",1.6)+yeux(38,2.8)+bo(51,5)
+ };
+ return `<svg viewBox="0 0 72 76" aria-hidden="true">${T[id]()}</svg>`;
+}
+/* ── la table ── */
+const POS=[[50,92],[9,76],[8,51],[9,26],[32,7],[68,7],[91,26],[92,51],[91,76]];
+const EL=[];
+function sieges(){
+ EL.forEach(e=>e.remove()); EL.length=0;
+ ["vous",...S.ordre].forEach((id,i)=>{
+  const b=document.createElement(i?"button":"div"); b.className="siege"; b.style.left=POS[i][0]+"%"; b.style.top=POS[i][1]+"%";
+  const nom=i?PAR[id].n.split(",")[0]:"Vous"; b.innerHTML=tete(id)+`<span>${nom}</span>`;
+  const P=POS[(i+8)%9],N=POS[(i+1)%9],v=(q)=>{const dx=q[0]-POS[i][0],dy=q[1]-POS[i][1],h=Math.hypot(dx,dy);return[dx/h*9,dy/h*9];};
+  const a=v(N),e=v(P); b.style.setProperty("--px",a[0]+"px");b.style.setProperty("--py",a[1]+"px");b.style.setProperty("--ex",e[0]+"px");b.style.setProperty("--ey",e[1]+"px");
+  if(i){ b.dataset.id=id; b.setAttribute("aria-label",`${PAR[id].n}, place ${i}, ${PAR[id].q}`); b.setAttribute("aria-pressed",sel===id); if(sel===id)b.classList.add("sel"); b.onclick=()=>touche(id); }
+  $("table").append(b); EL.push(b);
+ });
+}
+function touche(id){
+ if(mode==="tour")return;
+ if(mode==="saisie")lire();
+ if(sel===id){sel=null;}
+ else if(sel){ const a=S.ordre.indexOf(sel),b=S.ordre.indexOf(id); S.ordre[a]=id;S.ordre[b]=sel; sel=null; mode="saisie"; save(); }
+ else sel=id;
+ sieges(); centre(); const f=EL.find(e=>e.dataset.id===id); f&&f.focus({preventScroll:true});
+}
+const lire=()=>{const t=$("txt"); if(t)S.txt=t.value;};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const html=p=>p.tokens.map(t=>(t.neuf?`<span class="neuf">${esc(t.t)}</span>`:esc(t.t))+(t.glue?"":" ")).join("").trim()+(p.end==="."?".":p.end.startsWith("…")||p.end==="..."?"…":"&nbsp;"+p.end);
+const texte=p=>textOf(p);
+function centre(){
+ const c=$("centre");
+ if(sel){ const g=PAR[sel];
+  c.innerHTML=`<p class="dit">${g.n} ${g.q}.</p><p>${g.d}</p><p class="lbl">Touchez un autre convive pour échanger leurs places.</p><button class="sec" id="non">Laisser à sa place</button>`;
+  $("non").onclick=()=>touche(sel); return; }
+ if(mode==="saisie"){
+  c.innerHTML=`<label class="lbl" for="txt">Votre phrase</label><textarea id="txt" maxlength="90" spellcheck="false" enterkeyhint="go"></textarea><button class="go" id="go">Chuchoter à ${PAR[S.ordre[0]].n.split(",")[0]}</button><button class="sec" id="idee">Une autre idée</button><p class="lbl">Touchez un convive pour savoir comment il écoute.</p>`;
+  const t=$("txt"); t.value=S.txt;
+  t.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();lancer();}};
+  t.onblur=()=>{lire();save();};
+  $("go").onclick=lancer;
+  $("idee").onclick=()=>{let n;do n=IDEES[Math.floor(Math.random()*IDEES.length)];while(n===t.value);t.value=n;lire();save();};
+ }
+ if(mode==="fin") fin();
+}
+function fin(){
+ const d=recit.steps[7], g=PAR[d.g], t=texte(d.p), c=$("centre");
+ const serre=innerWidth<1000&&t.length+texte(recit.src).length>95; // la phrase de départ reste lisible dans le récit
+ const bilan=recit.left>=99?"Pas un son n'a été perdu. Montez le bruit !":`Il reste ${recit.left} % des sons d'origine.`;
+ c.innerHTML=`<p class="lbl">${g.n.split(",")[0]} annonce bien fort :</p><p class="dit fin ${t.length>60?"long":""}">« ${esc(t)} »</p><p class="lbl">${serre?"":`Vous aviez dit : « ${esc(texte(recit.src))} »<br>`}${bilan}</p>
+ <button class="go" id="re">Refaire un tour</button><div class="rang"><button class="sec" id="nv">Changer de phrase</button>${voix()?'<button class="sec" id="lire">Écouter</button>':""}<button class="sec" id="cp">Copier</button></div>`;
+ $("re").onclick=lancer; $("nv").onclick=()=>{mode="saisie";centre();$("txt").focus();$("txt").select();};
+ if($("lire"))$("lire").onclick=()=>dire(t);
+ $("cp").onclick=async()=>{ const s="Vous : "+texte(recit.src)+"\n"+recit.steps.map(x=>PAR[x.g].n+" : "+texte(x.p)).join("\n"); let ok=false;
+  try{await navigator.clipboard.writeText(s);ok=true;}catch(e){ const a=document.createElement("textarea");a.value=s;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{ok=document.execCommand("copy");}catch(e){}a.remove(); }
+  const b=$("cp"); if(b)b.textContent=ok?"Copié":"Copie impossible"; };
+}
+/* ── le récit ── */
+function fil(){
+ const c=$("corps");
+ if(!recit){ c.innerHTML='<p class="vide">Ici s\'écrira ce que chacun a compris, dans l\'ordre.</p>'; return; }
+ const li=(id,nom,q,p,api)=>`<li>${tete(id)}<b>${nom} <i>${q}</i></b><p>${p}</p>${api?`<span class="api">${api}</span>`:""}</li>`;
+ c.className=sons?"sons":"";
+ c.innerHTML=`<ol>${li("vous","Vous","",html(recit.src))}${recit.steps.map(s=>li(s.g,PAR[s.g].n,s.same?"a tout bien répété":PAR[s.g].q,html(s.p),
+  "A reçu ["+s.air.map(([a,b])=>a===b?api(a):b?`<u>${api(b)}</u>`:`<s>${api(a)}</s>`).join("")+"]")).join("")}</ol>`+
+  (recit.steps.length?`<button class="sec" id="vs" aria-pressed="${sons}">${sons?"Cacher les sons":"Voir les sons reçus par chacun"}</button>`:"");
+ if($("vs"))$("vs").onclick=()=>{sons=!sons;fil();};
+}
+/* ── calcul dans un fil séparé (ou à défaut sur place) ── */
+let W=null;
+try{ const src=$("moteur").textContent+`;onmessage=e=>{const{n,txt,ordre,niv}=e.data;const P=partie(txt,ordre.map(i=>GUESTS.find(g=>g.id===i)),niv);if(!P){postMessage({n,vide:1});return;}postMessage({n,src:P.src,ph:P.srcPh});for(let k=0;k<8;k++){const s=P.next();postMessage({n,s,left:P.left});}}`;
+ W=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"}))); W.onerror=()=>{W=null;}; }catch(e){W=null;}
+function flux(n,txt){ // renvoie une fonction « message suivant »
+ if(W){ const q=[],att=[]; W.onmessage=e=>{if(e.data.n!==n)return; att.length?att.shift()(e.data):q.push(e.data);};
+  W.postMessage({n,txt,ordre:S.ordre,niv:S.niv}); return()=>q.length?Promise.resolve(q.shift()):new Promise(r=>att.push(r)); }
+ const P=partie(txt,S.ordre.map(i=>PAR[i]),S.niv); let k=-1;
+ return async()=>{k++; if(!P)return{vide:1}; if(!k)return{src:P.src,ph:P.srcPh}; const s=P.next(); return{s,left:P.left};};
+}
+let reveil=[];
+const wait=ms=>saute?Promise.resolve():new Promise(r=>{const t=setTimeout(r,ms);reveil.push(()=>{clearTimeout(t);r();});});
+async function lancer(){
+ if(mode==="tour")return; if(mode==="saisie")lire(); S.txt=S.txt.replace(/\s+/g," ").trim(); save(); audio();
+ const n=++jeu, suite=flux(n,S.txt), a=await suite();
+ if(a.vide){ mode="saisie";centre();const t=$("txt");t.placeholder="Écrivez d'abord quelques mots";t.focus();return; }
+ mode="tour";saute=false;reveil=[];sel=null; try{speechSynthesis.cancel()}catch(e){}
+ recit={src:a.src,steps:[],left:100}; document.querySelectorAll(".miette").forEach(m=>m.remove()); sieges(); $("niv").inert=true; fil();
+ const c=$("centre"); c.innerHTML=`<p class="lbl" id="qui"></p><p class="dit" id="dit"></p><button class="sec" id="skip">Passer à la fin</button>`;
+ $("skip").onclick=()=>{saute=true;reveil.forEach(f=>f());document.querySelectorAll(".son").forEach(e=>e.remove());taire();};
+ const dit=(p,x)=>{const t=texte(p);$("dit").className="dit"+(t.length>62?" long":"");$("dit").innerHTML=x?html(p):esc(t);};
+ $("qui").textContent="Vous chuchotez :"; dit(a.src); await wait(900);
+ for(let k=0;k<8;k++){
+  const m=await suite(), s=m.s, g=PAR[s.g];
+  if(!saute){ EL[k].classList.add("parle");EL[k+1].classList.add("ecoute"); $("qui").textContent=`${g.n.split(",")[0]} tend l'oreille…`; }
+  await vol(k,s.air);
+  EL[k].classList.remove("parle");EL[k+1].classList.remove("ecoute");
+  recit.steps.push(s);recit.left=m.left;
+  if(!saute){ $("qui").textContent=s.same?`${g.n.split(",")[0]} a bien compris :`:`${g.n.split(",")[0]} a compris :`; dit(s.p,true); fil(); await wait(s.same?800:1500); }
+ }
+ fil(); mode="fin"; $("niv").inert=false; centre();
+}
+/* les sons volent d'une bouche à une oreille ; ceux qui se perdent tombent sur la nappe */
+async function vol(k,air){
+ if(saute)return;
+ const T=$("table"),w=T.clientWidth,h=T.clientHeight,pt=i=>[POS[i][0]/100*w,POS[i][1]/100*h],A=pt(k),B=pt((k+1)%9);
+ const pas=Math.min(62,1900/air.length),dur=720; murmure(air.map(x=>x[1]),pas/1000,k);
+ const mx=(A[0]+B[0])/2+(w/2-(A[0]+B[0])/2)*.34,my=(A[1]+B[1])/2+(h/2-(A[1]+B[1])/2)*.28;
+ air.forEach(([a,b],i)=>{
+  if(a!==b&&a&&(!b||i%2)&&document.querySelectorAll(".miette").length<46) setTimeout(()=>{ if(jeu&&mode==="tour"&&!saute)miette(a,(A[0]+B[0])/2,(A[1]+B[1])/2); },i*pas+dur*.6);
+  if(RM)return;
+  const e=document.createElement("i");e.className="son";e.textContent=api(a||b);T.append(e);
+  const q=t=>{const u=1-t;return`translate(${u*u*A[0]+2*u*t*mx+t*t*B[0]-6}px,${u*u*A[1]+2*u*t*my+t*t*B[1]-6+Math.sin(i*1.7+t*5)*6}px)`;};
+  const fr=[0,.25,.5,.75,1].map(t=>({transform:q(t)+` scale(${t===1?.5:1})`,opacity:t===0||t===1?0:!b&&t>.5?0:1}));
+  const an=e.animate(fr,{duration:dur,delay:i*pas,fill:"both"}); an.onfinish=()=>e.remove();
+  if(a!==b&&b) setTimeout(()=>{e.textContent=api(b);e.style.color="var(--rouge)";},i*pas+dur*.45);
+ });
+ await wait(air.length*pas+dur*.8);
+}
+function miette(p,x,y){
+ const N=$("nappe"),w=N.clientWidth,h=N.clientHeight; x-=N.offsetLeft;y-=N.offsetTop;
+ // on garde les miettes sur le pourtour, hors du texte
+ const e=document.createElement("i"); e.className="miette"; e.textContent=api(p);
+ x+=(Math.random()-.5)*170;y+=(Math.random()-.5)*190;
+ const cx=x-w/2,cy=y-h/2; if(Math.abs(cx)/w>Math.abs(cy)/h){x=cx<0?20+Math.random()*9:w-32-Math.random()*9;y=Math.max(60,Math.min(h-60,y));}else{y=cy<0?21+Math.random()*8:h-38-Math.random()*8;x=Math.max(60,Math.min(w-60,x));}
+ e.style.left=x+"px";e.style.top=y+"px";e.style.transform=`rotate(${Math.random()*300-150}deg)`; N.prepend(e);
+}
+/* ── un vrai chuchotement : du souffle passé dans des filtres de voyelles ── */
+let AC=null,bruit,sortie=null;
+function audio(){ if(!S.son)return; try{ AC=AC||new(window.AudioContext||window.webkitAudioContext)(); AC.resume();
+ if(!bruit){bruit=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=bruit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;} }catch(e){AC=null;} }
+const FO={a:[750,1400],i:[300,2300],u:[330,800],y:[300,1800],e:[400,2100],E:[560,1800],o:[420,850],O:[570,1050],"2":[400,1500],"9":[560,1400],"@":[480,1450],A:[650,1000],I:[620,1500],N:[450,800],l:[380,1300],R:[600,1200],j:[300,2200],w:[320,750],H:[300,1750],m:[250,1000],n:[250,1500],J:[250,2000]},
+ FR={s:6200,z:5600,S:2900,Z:2600,f:4300,v:3500,t:4600,d:3400,k:1900,g:1600,p:900,b:800};
+function taire(){ if(sortie){try{sortie.gain.cancelScheduledValues(0);sortie.gain.value=0;}catch(e){}sortie=null;} }
+function murmure(ph,pas,k){ if(!S.son||!AC||saute)return; taire();
+ const m=sortie=AC.createGain(),t0=AC.currentTime+.05; m.gain.value=.5; const pan=AC.createStereoPanner?AC.createStereoPanner():null;
+ if(pan){pan.pan.value=(POS[k][0]-50)/70;m.connect(pan).connect(AC.destination);}else m.connect(AC.destination);
+ ph.forEach((p,i)=>{ if(!p)return; const t=t0+i*pas,fs=FO[p]?FO[p]:[FR[p]||1000],stop="ptkbdg".includes(p),d=stop?pas*.55:pas*1.35;
+  fs.forEach((f,j)=>{ const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain(); s.buffer=bruit;b.type="bandpass";b.frequency.value=f*(1+k*.02);b.Q.value=FO[p]?7:1.6;
+   const v=(FO[p]?.62:.13)*(j?.7:1); g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(stop?.004:d*.3));g.gain.linearRampToValueAtTime(0,t+d);
+   s.connect(b).connect(g).connect(m); s.start(t,Math.random()*1.5,d+.02); }); });
+}
+const voix=()=>{try{return speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));}catch(e){return null;}};
+function dire(t){ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.voice=voix();u.rate=.92;speechSynthesis.speak(u);}catch(e){} }
+try{speechSynthesis.onvoiceschanged=()=>{if(mode==="fin"&&!sel&&!$("lire"))centre();};}catch(e){}
+/* ── réglages ── */
+function regl(){ $("niv").innerHTML=LEVELS.map((l,i)=>`<button aria-pressed="${i===S.niv}">${l.n}</button>`).join("");
+ [...$("niv").children].forEach((b,i)=>b.onclick=()=>{S.niv=i;save();regl();$("niv").children[i].focus();});
+ $("bson").textContent=S.son?"Chuchotements : oui":"Chuchotements : non"; $("bson").setAttribute("aria-pressed",S.son);
+ $("bson").onclick=()=>{S.son=!S.son;save();regl();S.son?audio():taire();}; }
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)touche(sel);});
+sieges();centre();regl();fil();
+</script>
+</body>
+</html>
