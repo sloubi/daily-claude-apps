@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tout à l'agenda</title>
+<meta name="description" content="Collez un mail, un planning de club ou une circulaire : les dates sont repérées et partent d'un coup dans votre agenda.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<style>
+:root{--encre:#17233b;--doux:#55617a;--trait:#cfd6e2;--fond:#e6ebf2;--papier:#fff;--jaune:#f7ee3c;--rose:#ffb3cf;--bleu:#a9dcff;--alerte:#a63a00;--fond-alerte:#fff0e2;--action:#1f3fbf;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+[hidden]{display:none!important}
+.page{max-width:1220px;margin:0 auto;padding:14px 18px 130px}
+.retour{color:var(--doux);font-size:14px;text-decoration:none;display:inline-block;padding:6px 0}
+.retour:hover{text-decoration:underline}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.025em;margin:6px 0 8px;font-weight:800}
+h1 span{background:linear-gradient(transparent 52%,var(--jaune) 52%,var(--jaune) 94%,transparent 94%);padding:0 .08em;margin:0 -.08em}
+.intro{margin:0 0 20px;max-width:62ch;color:var(--doux)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+h2{font-size:18px;margin:0;font-weight:700}
+.barre{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-height:44px;margin-bottom:8px}
+.barre h2{margin-right:auto}
+.lien{background:none;border:0;color:var(--action);padding:10px 6px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.gauche{position:sticky;top:12px}
+.feuille{background:var(--papier);border:1px solid var(--trait);border-radius:4px;max-height:calc(100vh - 270px);min-height:320px;overflow:auto;display:grid}
+.pile{position:relative;min-height:100%}
+.pile>*{margin:0;padding:18px 18px 40px;font:16px/1.65 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0;border:0;width:100%;tab-size:4}
+#calque{color:transparent;min-height:320px;pointer-events:none}
+#texte{position:absolute;inset:0;height:100%;background:transparent;resize:none;overflow:hidden;display:block;border-radius:0}
+#texte:focus{outline:none}
+.feuille:focus-within{outline:3px solid var(--action);outline-offset:1px}
+#texte::placeholder{color:#66718a}
+mark{color:transparent;border-radius:3px;background:var(--jaune);box-shadow:0 0 0 1px var(--jaune)}
+mark.h{background:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+mark.l{background:var(--bleu);box-shadow:0 0 0 1px var(--bleu)}
+.vise mark{outline:2px solid var(--encre)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--doux);margin:10px 0 0}
+.legende i{display:inline-block;width:18px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.astuce{font-size:14px;color:var(--doux);margin:8px 0 0}
+.vide{border:2px dashed #b4bfd0;border-radius:4px;padding:26px 22px;color:var(--doux)}
+.vide p{margin:0 0 12px}.vide p:last-child{margin:0}
+.bouton2{background:var(--papier);border:1.5px solid var(--encre);border-radius:6px;padding:10px 16px;font-weight:650;min-height:44px}
+.bouton2:hover{background:var(--jaune)}
+.mois{font-size:15px;font-weight:700;margin:20px 0 6px;text-transform:capitalize}
+.mois:first-child{margin-top:0}
+.ev{background:var(--papier);border:1px solid var(--trait);border-radius:4px;margin-bottom:8px}
+.tete{display:grid;grid-template-columns:44px 58px minmax(0,1fr) auto;align-items:center}
+.coche{display:grid;place-items:center;align-self:stretch;cursor:pointer}
+.coche input{width:21px;height:21px;accent-color:var(--action);margin:0;cursor:pointer}
+.jour{text-align:center;line-height:1.1;font-size:13px;padding:10px 0}
+.jour b{display:block;font-size:25px;letter-spacing:-.03em;background:var(--jaune);border-radius:3px;margin:2px 4px;padding:2px 0}
+.quoi{padding:10px 12px;min-width:0}
+.quoi strong{display:block;line-height:1.25;overflow-wrap:anywhere}
+.infos{font-size:14px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px}
+.infos span{border-radius:3px;padding:1px 6px;background:#edf1f6;overflow-wrap:anywhere}
+.infos .h{background:var(--rose)}.infos .l{background:var(--bleu)}
+.modif{align-self:stretch;background:none;border:0;border-left:1px solid var(--trait);color:var(--action);font-size:14px;font-weight:600;padding:0 13px;min-width:44px}
+.modif:hover{background:#f1f5fc}
+.off .jour,.off .quoi{opacity:.55}
+.avis{margin:0;padding:8px 14px;background:var(--fond-alerte);color:var(--alerte);font-size:14px;border-top:1px solid #f3d5bb}
+.champs{border-top:1px solid var(--trait);padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.champs label{font-size:14px;color:var(--doux);display:block;min-width:0}
+.champs input:not([type=checkbox]),.reglages input,.reglages select{display:block;width:100%;min-width:0;margin-top:3px;border:1px solid #9aa6bb;border-radius:5px;background:#fff;padding:8px 10px;min-height:44px;color:var(--encre);font-size:16px}
+.large{grid-column:1/-1}
+.champs .jr{display:flex;align-items:center;gap:9px;color:var(--encre);min-height:44px;cursor:pointer}
+.jr input{width:20px;height:20px;accent-color:var(--action)}
+.source{font-size:14px;color:var(--doux);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reglages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding-top:16px;border-top:2px solid var(--encre)}
+.reglages label{font-size:14px;color:var(--doux);display:flex;flex-direction:column;justify-content:flex-end}
+details{margin-top:18px;font-size:15px}summary{cursor:pointer;font-weight:650;padding:10px 0}
+details li{margin-bottom:8px}details ul{margin:0;padding-left:20px;color:var(--doux)}
+.pied{position:fixed;left:0;right:0;bottom:0;background:var(--encre);color:#fff;z-index:5;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.pied>div{max-width:1184px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.pied p{margin:0;margin-right:auto;font-size:15px;min-width:0}
+.pied button{border-radius:6px;min-height:48px;padding:10px 20px;font-weight:700;border:0;white-space:nowrap}
+#exporter{background:var(--jaune);color:var(--encre)}
+#exporter:disabled{opacity:.45;cursor:not-allowed}
+#partager{background:transparent;color:#fff;border:1.5px solid #8794b3}
+.pied :focus-visible{outline-color:#fff}
+@media(max-width:820px){
+ .page{padding:10px 14px 150px}.plan{grid-template-columns:minmax(0,1fr);gap:24px}.gauche{position:static}
+ .feuille{max-height:46vh;min-height:230px}#calque{min-height:230px}
+ .reglages{grid-template-columns:repeat(2,minmax(0,1fr))}.reglages label:last-child{grid-column:1/-1}
+ .tete{grid-template-columns:40px 54px minmax(0,1fr) auto}.modif{padding:0 10px}
+ .pied>div{flex-wrap:wrap;gap:8px}.pied p{width:100%;font-size:14px}.pied #exporter{flex:1;white-space:normal;padding:8px 12px}
+}
+@media(prefers-reduced-motion:no-preference){.flash{animation:f 1.1s}@keyframes f{0%,60%{box-shadow:0 0 0 3px var(--action)}}}
+</style>
+</head>
+<body>
+<div class="page">
+<a class="retour" href="../../index.html">← Galerie</a>
+<h1>Tout à <span>l'agenda</span></h1>
+<p class="intro">Collez le mail de l'école, le planning du club ou le programme de la semaine. Les dates sont repérées, vous vérifiez, et tout part dans votre agenda en un seul fichier.</p>
+<div class="plan">
+ <section class="gauche" aria-labelledby="t1">
+  <div class="barre"><h2 id="t1">Le texte reçu</h2>
+   <button class="lien" id="coller">Coller</button><button class="lien" id="effacer" hidden>Effacer</button></div>
+  <div class="feuille" id="feuille"><div class="pile"><div id="calque" aria-hidden="true"></div>
+   <textarea id="texte" spellcheck="false" autocomplete="off" aria-labelledby="t1" placeholder="Collez ici, par exemple :&#10;&#10;Réunion parents-professeurs mardi 12 janvier à 18h30, salle polyvalente&#10;&#10;Judo tous les mercredis de 14h à 15h30 jusqu'au 30 juin"></textarea></div></div>
+  <div class="legende"><span><i style="background:var(--jaune)"></i>date</span><span><i style="background:var(--rose)"></i>heure</span><span><i style="background:var(--bleu)"></i>lieu</span></div>
+  <p class="astuce">Une affiche ou un papier ? Photographiez-le, sélectionnez le texte dans la photo, copiez-le ici. Rien ne quitte votre appareil.</p>
+ </section>
+ <section aria-labelledby="t2">
+  <div class="barre"><h2 id="t2">Ce qui ira dans l'agenda</h2><button class="lien" id="deja" hidden>Décocher les déjà exportés</button><button class="lien" id="tous" hidden></button></div>
+  <div id="liste"></div>
+  <div class="reglages" id="reglages" hidden>
+   <label>Rappel<select id="rappel"><option value="">Aucun</option><option value="15">15 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="1440">La veille</option><option value="1440,60">La veille et 1 h avant</option></select></label>
+   <label>Durée si non précisée<select id="duree"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option></select></label>
+   <label>À mettre devant chaque titre<input id="prefixe" placeholder="ex. Judo Léo" maxlength="40"></label>
+  </div>
+  <details><summary>Que faire du fichier .ics ?</summary><ul>
+   <li><b>iPhone, iPad, Mac</b> : ouvrez-le, puis choisissez d'ajouter tous les événements.</li>
+   <li><b>Google Agenda</b> : sur ordinateur, Paramètres, puis « Importer et exporter ». Sur téléphone, utilisez plutôt le lien Google Agenda dans « Modifier », un événement à la fois.</li>
+   <li><b>Outlook, Thunderbird</b> : ouvrez le fichier ou importez-le depuis le menu du calendrier.</li>
+   <li>Pour envoyer le planning à quelqu'un, joignez le fichier à un message : il fonctionne aussi chez lui.</li></ul></details>
+ </section>
+</div>
+</div>
+<div class="pied" id="pied" hidden><div><p id="etat" role="status"></p><button id="partager" hidden>Partager</button><button id="exporter"></button></div></div>
+
+<script>
+"use strict";
+/* ================= Dates ================= */
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],
+ MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const p2=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const deIso=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const plus=(s,n)=>{const d=deIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const jourDe=s=>deIso(s).getDay();
+const existe=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getMonth()===m-1&&x.getDate()===d};
+const enClair=s=>{const d=deIso(s);return JOURS[d.getDay()]+" "+(d.getDate()===1?"1er":d.getDate())+" "+MOIS[d.getMonth()]+" "+d.getFullYear()};
+const hm=m=>p2(Math.floor(m/60)%24)+":"+p2(m%60);
+const mn=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const heure=t=>{const[a,b]=t.split(":");return +a+" h"+(b==="00"?"":" "+b)};
+
+/* ================= Analyse du texte ================= */
+const X="\u0001";
+const DOW="(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?|(?:lun|mar|mer|jeu|ven|sam|dim)\\b",
+ MON="(?:janvier|janv|jan|fevrier|fevr|fev|mars|avril|avr|mai|juin|juillet|juil|aout|septembre|sept|sep|octobre|oct|novembre|nov|decembre|dec)\\b\\.?",
+ DAY="(?:1er|[12]\\d|3[01]|0?[1-9])(?!\\d)", MM="(?:1[0-2]|0?[1-9])(?!\\d)",
+ H="(?:(?:[01]?\\d|2[0-4])\\s?(?:h(?:eures?)?(?:\\s?[0-5]\\d(?!\\d))?|:[0-5]\\d)(?![a-z\\d])|midi\\b|minuit\\b)",
+ AV="(?<![\\w/.,:-])", AP="(?![/.-]?\\d)";
+const atome=(s,plein)=>`(?:(?<w${s}>${DOW})\\.?,?\\s+)?(?:le\\s+)?(?:(?<Y${s}>20\\d\\d)-(?<M${s}>\\d\\d)-(?<D${s}>\\d\\d)(?!\\d)|(?<nd${s}>${DAY})(?<ns${s}>[/.-])(?<nm${s}>${MM})(?:\\k<ns${s}>(?<ny${s}>20\\d\\d|\\d\\d)(?!\\d))?${AP}|(?<d${s}>${DAY})(?:\\s*(?:de\\s+)?(?<m${s}>${MON})(?:\\s+(?<y${s}>20\\d\\d)(?!\\d))?)${plein?"":"?"})`;
+const TIRET="(?:jusqu'au|au|-|–|—|→)";
+const R={
+ plageH:new RegExp(`(?:\\bdu\\s+)?${AV}${atome("a")}\\s*,?\\s*(?:a\\s+)?(?<ha>${H})\\s*${TIRET}\\s*${atome("b",1)}\\s*,?\\s*(?:a\\s+)?(?<hb>${H})`,"g"),
+ plage:new RegExp(`(?<du>\\bdu\\s+)?${AV}${atome("a")}\\s*(?<sep>${TIRET})\\s*${atome("b",1)}`,"g"),
+ liste:new RegExp(`${AV}(?<it>(?:(?:${DOW})\\.?\\s+)?${DAY}(?:\\s*(?:,\\s*et\\b|,|et\\b|&|/|ou\\b|puis\\b)\\s*(?:le\\s+)?(?:(?:${DOW})\\.?\\s+)?${DAY})+)\\s+(?:de\\s+)?(?<m>${MON})(?:\\s+(?<y>20\\d\\d))?`,"g"),
+ seul:new RegExp(AV+atome("a",1),"g"),
+ sansMois:new RegExp(`${AV}(?<w>${DOW})\\.?\\s+(?<d>${DAY})(?!\\s*(?:h\\b|h\\d|:\\d|heures|/|€|euros))`,"g"),
+ sousTitre:new RegExp(`^[\\s•*·-]*(?<d>${DAY})(?=\\s*[:–\\t|]|\\s+-)`),
+ recur:new RegExp(`\\b(?:(?<un>un|une)\\s+(?<w1>${DOW})\\s+sur\\s+deux|(?:tous\\s+les|chaque)\\s+(?<ws>(?:${DOW})(?:\\s*(?:,|et|&)\\s*(?:les\\s+)?(?:${DOW}))*)(?<bis>\\s+sur\\s+deux)?|le\\s+(?<w2>${DOW})\\s+(?<q>une\\s+semaine\\s+sur\\s+deux|toutes\\s+les\\s+semaines))`,"g"),
+ quotidien:/\b(?:tous les jours|chaque jour)\b/g,
+ relatif:new RegExp(`\\b(?:(?<r>apres-demain|demain|aujourd'hui)|ce\\s+(?<c>${DOW})|(?<p>${DOW})\\s+prochain)\\b`,"g"),
+ jourNu:new RegExp(`${AV}(?<w>${DOW})\\.?(?=[\\s,:-]|$)`,"g"),
+ titreMois:new RegExp(`^[^a-z\\d]*(?:mois\\s+(?:de\\s+|d'))?(?<m>${MON})(?:\\s+(?<y>20\\d\\d))?[^a-z\\d]*$`),
+ plageT:new RegExp(`(?:\\bde\\s+|\\bentre\\s+)?${AV}(?<a>${H}|(?:[01]?\\d|2[0-3])(?=\\s*(?:-|–|a|/)\\s*\\d))\\s*(?:-|–|—|/|→|jusqu'a|a|et)\\s*(?<b>${H})`,"g"),
+ heureT:new RegExp(`${AV}${H}`,"g"),
+ dureeT:new RegExp(`\\b(?:duree|pendant|dure)\\s*(?:totale|estimee|prevue)?\\s*(?::|de|d'environ|environ)?\\s*(?:(?<h>\\d{1,2})\\s?h(?:eures?)?\\s?(?<m>[0-5]\\d)?|(?<mm>\\d{1,3})\\s?min(?:utes)?)(?![a-z])`,"g")
+};
+const LIEUX="salle|hall|gymnase|stade|ecole|college|lycee|creche|mairie|eglise|piscine|mediatheque|bibliotheque|theatre|cinema|parc|dojo|terrain|complexe|maison|centre|foyer|auditorium|amphi|amphitheatre|cabinet|hopital|clinique|gare|restaurant|cafe|hotel|patinoire|conservatoire|bureau|musee|club-house|local|studio|esplanade|place|espace|chez",
+ VOIE="\\d{1,4}\\s*(?:bis|ter)?,?\\s+(?:rue|avenue|av\\.|boulevard|bd|place|chemin|impasse|allee|quai|route|cours|square)\\b";
+const FINLIEU="(?=\\s*(?:[,;()|\\t"+X+"]|\\.\\s|\\.$|\\s[-–—:]\\s|\\s:|$|\\s(?:et|le|du|de|a|des|les|au|a partir de|a partir du|jusqu'au|jusqu'a|avant le|avant|des le)\\s*"+X+"|\\s(?:pour|avec|afin|puis)\\s))";
+const RL=[
+ {r:new RegExp(`\\b(?:lieu|adresse|ou)\\s*:\\s*(?<l>[^${X}|\\t;]+?)(?=\\s*(?:[;|\\t${X}]|\\.\\s|\\.?$|\\s[-–—]\\s))`,"g")},
+ {r:new RegExp(`(?:\\b(?:au|aux|a\\s+la|a\\s+l'|en|dans\\s+(?:la|le|l')|devant\\s+(?:la|le|l')|a)\\s*|[,(@|\\t:${X}–—-]\\s*|^\\s*)(?<l>(?:grande\\s+|petite\\s+)?(?:${LIEUX})\\b[^,;()|\\t${X}]*?)${FINLIEU}`,"g")},
+ {r:new RegExp(`(?:\\bau\\s+)?(?<l>${VOIE}[^,;()|\\t${X}]*?(?:,\\s*\\d{5}\\s+[a-z' -]+)?)(?=\\s*(?:[,;()|\\t${X}]|\\.\\s|\\.?$|\\s[-–—]\\s))`,"g")}
+];
+const RVILLE=/(?:^|[\s,(])(?:à|À)\s+([A-ZÀ-Ý][\wÀ-ÿ'’-]+(?:[ -][A-ZÀ-Ý][\wÀ-ÿ'’-]+)*)/g;
+const VERBES="(?:aura|auront)\\s+lieu|se\\s+(?:tiendra|tiendront|deroulera|dérouleront|déroulera)|est\\s+(?:pr[ée]vue?|fix[ée]e?|programm[ée]e?|report[ée]e?)|sont\\s+(?:pr[ée]vu(?:e)?s|fix[ée]e?s)|commencera|d[ée]butera|ouvrira|se\\s+r[ée]uni(?:ra|ront|t)|a\\s+lieu|ont\\s+lieu";
+const IGNORE=/^\s*(?:>+\s*)?(?:(?:envoye|from|sent|to|cc|objet|subject)\s*:.*|le .{6,60} a ecrit\s*:?|(?:fait|signe) a .*|ne(?:e)? le .*)$/;
+const POLI=/^\s*(?:bonjour|bonsoir|salut|cher|chere|chers|cheres|coucou|cordialement|bien a vous|a bientot|merci(?!\s+de)|bonne journee|sportivement|l'equipe|madame|monsieur)\b/;
+
+const plat=t=>{let o="";for(const c of t.split("")){ if(c==="\u00a0"||c==="\u202f"||c==="\u2009")o+=" ";else if(c==="’"||c==="‘")o+="'";else if(c==="‑")o+="-";else{const k=c.normalize("NFD")[0].toLowerCase();o+=k.length===1?k:c}}return o};
+const noMois=s=>{s=s.replace(".","");const t=["jan","fev","mar","avr","mai","juin","juil","aou","sep","oct","nov","dec"];return t.findIndex(k=>s.startsWith(k))+1};
+const noJour=s=>s?JOURS.findIndex(j=>j.startsWith(s.slice(0,3))):-1;
+const enMin=s=>{s=s.trim();if(s.startsWith("midi"))return 720;if(s.startsWith("minuit"))return 1440;const m=s.match(/(\d{1,2})\s*(?:[a-z:]+\s*(\d\d)?)?/);return +m[1]*60+(+m[2]||0)};
+const hache=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return a.toString(36)+b.toString(36)};
+
+function analyser(texte,auj=iso(new Date())){
+ const N=plat(texte), an=+auj.slice(0,4), borne=plus(auj,-45), evs=[],marques=[],soucis=[];
+ let saison=null;{const m=/(?<!\d)(20\d\d)\s?[-/–]\s?(?:20)?(\d\d)(?![\d-])/.exec(N);if(m&&+m[2]===(+m[1]+1)%100)saison=+m[1]}
+ let ctx=null,dernier=null;
+ const annee=(d,m,y,w)=>{
+  if(y){y=+y;return y<100?2000+y:y}
+  if(ctx&&ctx.y&&ctx.m===m)return ctx.y;
+  if(saison)return m>=8?saison:saison+1;
+  const c=[an-1,an,an+1,an+2,an+3,an+4].filter(a=>existe(a,m,d)&&a+"-"+p2(m)+"-"+p2(d)>=borne);
+  if(w>=0&&c.length>1){const s=c[0]+"-"+p2(m)+"-"+p2(d);if(s<auj&&jourDe(s)!==w&&jourDe(c[1]+"-"+p2(m)+"-"+p2(d))===w)return c[1]}
+  return c[0]||an};
+ const verif=(s,w)=>{if(w<0||jourDe(s)===w)return null;
+  const e=((w-jourDe(s)+10)%7)-3;return `Le ${enClair(s)} : le texte dit « ${JOURS[w]} ». Vérifiez le jour (${JOURS[w]} le plus proche : ${enClair(plus(s,e)).split(" ").slice(1,3).join(" ")}).`};
+ const fab=(d,m,y,w,brut)=>{d=parseInt(d);m=+m;const a=annee(d,m,y,w);
+  if(!existe(a,m,d)){soucis.push(`« ${brut.trim()} » n'existe pas dans le calendrier : date ignorée.`);return null}
+  const s=a+"-"+p2(m)+"-"+p2(d);return{s,av:verif(s,w)}};
+ const lire=(g,k)=>{const w=noJour(g["w"+k]);
+  if(g["Y"+k])return{d:g["D"+k],m:+g["M"+k],y:g["Y"+k],w};
+  if(g["nd"+k])return{d:g["nd"+k],m:+g["nm"+k],y:g["ny"+k],w,num:1,sep:g["ns"+k]};
+  return{d:g["d"+k],m:g["m"+k]?noMois(g["m"+k]):0,y:g["y"+k],w}};
+ const douteux=(a,brut)=>a.num&&!a.y&&a.w<0&&(a.sep!=="/"||/^\d[/]\d$/.test(brut.trim()));
+
+ /* --- un segment = une phrase d'une ligne --- */
+ function segment(deb,fin){
+  let n=N.slice(deb,fin);const brut=texte.slice(deb,fin);
+  const S={deb,fin,brut,dates:[],heures:[],lieu:"",titre:"",duree:0,rec:null,ex:[],trous:[]};
+  const cache=(i,l,c)=>{n=n.slice(0,i)+X.repeat(l)+n.slice(i+l);if(c){marques.push([deb+i,deb+i+l,c]);S.trous.push([i,i+l])}};
+  const passe=(r,f)=>{r.lastIndex=0;const src=n;let m;const tous=[];while((m=r.exec(src))){if(!m[0]){r.lastIndex++;continue}tous.push(m)}for(const m of tous)f(m,m.groups,m.index,m[0].length)};
+  if(IGNORE.test(n)||(/^\s*(?:>+\s*)?(?:date|de|a)\s*:/.test(n)&&/(?:^|\n)\s*(?:>+\s*)?(?:from|objet|subject)\s*:/.test(N.slice(Math.max(0,deb-300),fin+300)))){S.ignore=1;return S}
+  const tm=R.titreMois.exec(n);
+  if(tm){ctx={m:noMois(tm.groups.m),y:+tm.groups.y||0};if(!ctx.y)ctx.y=annee(1,ctx.m,0,-1);if(!tm.groups.y&&!saison){const f=ctx.y+"-"+p2(ctx.m)+"-28";if(plus(f,0)<borne)ctx.y++}S.ignore=1;S.mois=1;return S}
+  passe(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|(?<!\d)0\d(?:[ .-]?\d\d){4}(?!\d)|(?<!\d)20\d\d\s?[-/–]\s?20\d\d(?!\d)/g,(m,g,i,l)=>cache(i,l));
+  /* récurrences */
+  passe(R.recur,(m,g,i,l)=>{const js=[...(g.ws||g.w1||g.w2).matchAll(new RegExp(DOW,"g"))].map(x=>noJour(x[0]));
+   S.rec={freq:"WEEKLY",jours:[...new Set(js)],pas:g.un||g.bis||/deux/.test(g.q||"")?2:1};cache(i,l,"d")});
+  if(!S.rec)passe(R.quotidien,(m,g,i,l)=>{S.rec={freq:"DAILY",jours:[],pas:1};cache(i,l,"d")});
+  if(S.rec)passe(/,?\s*(?:toutes les deux semaines|tous les quinze jours|tous les 15 jours|une semaine sur deux)/g,(m,g,i,l)=>{S.rec.pas=2;cache(i,l,"d")});
+  const date=(o)=>{S.dates.push(o);if(o.s)dernier=o.s};
+  const bornes=(a,b,g,i,l,m,extra)=>{
+   if(!a.m){if(parseInt(a.d)>=parseInt(b.d))return false;a.m=b.m;a.y=b.y}
+   if(b.y&&!a.y)a.y=(annee(1,b.m,b.y,-1))-(a.m>b.m?1:0);
+   const A=fab(a.d,a.m,a.y,a.w,m[0]);if(!A){cache(i,l);return true}
+   if(!b.y){b.y=+A.s.slice(0,4);if(b.m<a.m)b.y++}
+   const B=fab(b.d,b.m,b.y,b.w,m[0]);if(!B){cache(i,l);return true}
+   if(B.s<A.s){soucis.push(`« ${m[0].trim()} » : la fin précède le début, période ignorée.`);cache(i,l);return true}
+   date({i,j:i+l,s:A.s,f:B.s,av:A.av||B.av,...extra});cache(i,l,"d");return true};
+  passe(R.plageH,(m,g,i,l)=>{bornes(lire(g,"a"),lire(g,"b"),g,i,l,m,{ha:enMin(g.ha),hb:enMin(g.hb)})});
+  passe(R.plage,(m,g,i,l)=>{const a=lire(g,"a"),b=lire(g,"b");
+   if(!a.m&&b.num&&!(g.du&&/au/.test(g.sep)))return;if(!/au/.test(g.sep)&&(douteux(a,g.nda+"/"+g.nma)||douteux(b,g.ndb+"/"+g.nmb)))return;
+   bornes(a,b,g,i,l,m)});
+  passe(R.liste,(m,g,i,l)=>{const mo=noMois(g.m),v=[];
+   const its=[...g.it.matchAll(new RegExp(`(?:(${DOW})\\.?\\s+)?(${DAY})`,"g"))],pl=/s$/.test((its[0][1]||"").replace(/^(?:ven|sam|dim|lun|mar|mer|jeu)$/,""));
+   for(const x of its){const o=fab(x[2],mo,g.y,noJour(x[1]||(pl?its[0][1]:"")),x[2]+" "+g.m);if(o)v.push(o)}
+   v.forEach(o=>date({i,j:i+l,s:o.s,av:o.av,grp:i}));cache(i,l,"d")});
+  passe(R.seul,(m,g,i,l)=>{const a=lire(g,"a");if(douteux(a,m[0]))return;if(a.m>12||a.m<1)return;
+   const o=fab(a.d,a.m,a.y,a.w,m[0]);if(o){date({i,j:i+l,s:o.s,av:o.av});cache(i,l,"d")}else cache(i,l)});
+  passe(R.sansMois,(m,g,i,l)=>{const w=noJour(g.w),d=parseInt(g.d);let o=null;
+   if(ctx&&existe(ctx.y,ctx.m,d))o=fab(d,ctx.m,ctx.y,w,m[0]);
+   else{const b=deIso(dernier&&dernier>auj?dernier:auj);for(let k=0;k<14&&!o;k++){const x=new Date(b.getFullYear(),b.getMonth()+k,1),y=x.getFullYear(),mo=x.getMonth()+1;
+     if(existe(y,mo,d)){const s=y+"-"+p2(mo)+"-"+p2(d);if(jourDe(s)===w&&s>=auj)o={s,av:`Mois non précisé : prochain ${JOURS[w]} ${d} supposé (${enClair(s)}).`}}}}
+   if(o){date({i,j:i+l,s:o.s,av:o.av});cache(i,l,"d")}});
+  if(ctx&&!S.dates.length){const m=R.sousTitre.exec(n);if(m){const o=fab(m.groups.d,ctx.m,ctx.y,-1,m[0]+" "+MOIS[ctx.m-1]);if(o){const i=m.index+m[0].length-m.groups.d.length;date({i,j:i+m.groups.d.length,s:o.s});cache(i,m.groups.d.length,"d")}}}
+  passe(R.relatif,(m,g,i,l)=>{let s;if(g.r)s=plus(auj,g.r==="demain"?1:g.r==="aujourd'hui"?0:2);else{const w=noJour(g.c||g.p);let e=(w-jourDe(auj)+7)%7;if(!e&&g.p)e=7;s=plus(auj,e)}
+   date({i,j:i+l,s,av:`« ${m[0]} » compté à partir d'aujourd'hui : ${enClair(s)}.`});cache(i,l,"d")});
+  /* heures */
+  passe(/apres-midi|\b(?:du|le|ce|chaque) midi\b/g,(m,g,i,l)=>cache(i,l));
+  passe(R.dureeT,(m,g,i,l)=>{S.duree=g.mm?+g.mm:+g.h*60+(+g.m||0);cache(i,l,"h")});
+  passe(/(?<![\w:])\d{1,2}\s?h(?:eures?)?(?:\s?\d\d)? (?:de|d')\s*(?=[a-z])(?!du)/g,(m,g,i,l)=>cache(i,l));
+  passe(R.plageT,(m,g,i,l)=>{const a=enMin(g.a),b=enMin(g.b);if(a>=1440)return;if(/\bet\b/.test(m[0])&&!/^entre/.test(m[0]))return;S.heures.push({i,a,b});cache(i,l,"h")});
+  passe(R.heureT,(m,g,i,l)=>{S.heures.push({i,a:enMin(m[0])%1440,b:null,min:enMin(m[0])===1440});cache(i,l,"h")});
+  S.heures.sort((a,b)=>a.i-b.i);
+  if(!S.dates.length&&!S.rec&&S.heures.length){let vu=0;passe(R.jourNu,(m,g,i,l)=>{if(vu++)return;const w=noJour(g.w),s=plus(auj,(w-jourDe(auj)+7)%7);
+    date({i,j:i+l,s,av:`Jour sans date : prochain ${JOURS[w]} supposé (${enClair(s)}).`});cache(i,l,"d")})}
+  S.dates.sort((a,b)=>a.i-b.i||(a.s<b.s?-1:1));
+  /* lieu */
+  const ls=[];for(const{r}of RL)passe(r,(m,g,i,l)=>{const v=g.l.trim();if(v.length<4||v.includes(X))return;const k=i+m[0].indexOf(g.l),L=v.length;ls.push([k,brut.slice(k,k+L)]);
+    let q=i;while(/[\s,(@|:–—-]/.test(brut[q])||n[q]===X)q++;cache(k,L,"l");S.trous.push([Math.min(q,k),k+L])});
+  if(!ls.length){RVILLE.lastIndex=0;let m;while((m=RVILLE.exec(brut))){const k=m.index+m[0].length-m[1].length;if(n.slice(k,k+m[1].length).includes(X))continue;ls.push([k,m[1]]);S.trous.push([m.index+(/[\s,(]/.test(m[0][0])?1:0),k+m[1].length]);cache(k,m[1].length,"l");break}}
+  S.lieu=ls.sort((a,b)=>a[0]-b[0]).map(x=>x[1][0].toUpperCase()+x[1].slice(1)).join(", ");
+  S.masque=n;S.poli=POLI.test(n);
+  const mex=S.rec&&/\b(?:sauf|excepte|hors)\b/.exec(n);
+  if(mex){S.ex=S.dates.filter(d=>d.i>mex.index);S.dates=S.dates.filter(d=>d.i<mex.index);if(/vacances|feries/.test(n.slice(mex.index)))S.exFlou=1;S.finTitre=mex.index}
+  for(const d of S.dates){const av=N.slice(deb,deb+d.i),ap=N.slice(deb+d.j,fin);
+   d.lim=/jusqu'au\s*$/.test(av)?"Fin : ":/\b(?:avant|d'ici|au plus tard)\s*(?:le|au)?\s*$/.test(av)||/^\s*,?\s*(?:au plus tard|dernier delai)/.test(ap)||/\b(?:date limite|dernier delai|cloture)\b/.test(av)?"Dernier délai : ":""}
+  S.annule=/\bannule/.test(n);
+  /* « départ 8h10, arrivée 11h15 » devient une plage ; les autres heures annexes sortent du titre */
+  for(let k=1;k<S.heures.length;k++){const a=S.heures[k-1],b=S.heures[k];if(a.b!=null||b.b!=null||S.dates.some(d=>d.i>a.i&&d.i<b.i))continue;
+   const entre=n.slice(a.i,b.i);let v=Math.max(entre.lastIndexOf(","),entre.lastIndexOf("("),entre.lastIndexOf(" - "),entre.lastIndexOf(" – "));if(v<0)v=entre.lastIndexOf(X)+1;
+   let z=b.i;while(n[z]===X)z++;const t=[a.i+v,z];S.trous.push(t);if(!titre(S,0,brut.length))S.trous.pop();
+   if(k===1&&b.a>a.a&&/\b(?:arrivee|fin|retour|jusqu)/.test(entre)){a.b=b.a;S.heures.splice(k,1);k--}}
+  S.titre=titre(S,0,S.finTitre||brut.length);
+  return S}
+
+ function titre(S,a,b){
+  let t="",n=S.masque;for(let i=a;i<b;i++)t+=S.trous.some(([x,y])=>i>=x&&i<y)?X:S.brut[i];
+  const verbe=new RegExp(VERBES,"i").test(t);
+  t=t.replace(new RegExp(X+"+","g"),X).replace(/[\t|]+/g," – ");
+  t=t.replace(new RegExp(`(?:,|et)?\\s*(?:au plus tard|avant|jusqu'au|jusqu’au|d'ici|d’ici)\\s*(?:le|au)?\\s*(?=${X})`,"gi"),"");
+  t=t.replace(/^\s*(?:date limite|dernier d[ée]lai)\s*(?:pour|de|d['’]|:)?\s*/i,"");
+  for(let k=0;k<5;k++)t=t.replace(new RegExp(`(^|[\\s,(${X}])(?:${VERBES}|à partir du|à partir de|à compter du|rendez-vous|rdv|les|le|du|de|au|à|a|dès|depuis|en|dans|et|puis|jusqu['’]à|vers|ce|entre|:|-|–|,)\\s*(?=${X})`,"gi"),"$1").replace(new RegExp(`${X}[\\s,]*${X}`,"g"),X);
+  t=t.replace(new RegExp(`${X}\\s*(?:et|puis|au|à|,)\\s*$`,"i"),"").replace(new RegExp(`\\(\\s*${X}?\\s*\\)`,"g")," ").replace(new RegExp(`\\s*[,:–-]?\\s*${X}\\s*(?=[,.;:!?)–-]|$)`,"g"),"").replace(new RegExp(X,"g")," ").replace(/\s*([–—])\s+/g," $1 ").replace(/\s+/g," ");
+  if(verbe)t=t.replace(new RegExp(`\\s*(?:${VERBES})\\s*$`,"i"),"");
+  t=t.replace(/^[\s>•*·,:;.()\/|–—→✓-]+/,"").replace(/[\s,:;.(\/|–—→-]+$/,"");
+  t=t.replace(/^(?:merci (?:de|d['’])\s*(?:bien vouloir\s+)?|n['’]oubliez pas (?:que\s+|de\s+|d['’])?|pensez à\s+|veuillez\s+|(?:nous vous|je vous) (?:rappelons|informons|rappelle|informe|confirmons|confirme) (?:que\s+|qu['’])?|rappel\s*:\s*|nous (?:vous )?(?:invitons|convions) (?:à|au)\s+)/i,"");
+  if(verbe)t=t.replace(/^(?:le |la |les |l['’]|notre |votre |une |un |cette |ce )/i,"");
+  if((t.match(/\(/g)||[]).length>(t.match(/\)/g)||[]).length)t+=")";
+  if(!t.includes("("))t=t.replace(/\)/g,"");
+  t=t.replace(/\s+([,.])/g,"$1").trim();
+  if(!/[\p{L}\d]{2}/u.test(t)||/^(?:le|la|les|à|a|au|du|de|et|horaires?|date|heure|quand|rendez-vous|rdv)$/i.test(t))return "";
+  if(t.length>90)t=t.slice(0,88).replace(/\s+\S*$/,"")+"…";
+  return t[0].toUpperCase()+t.slice(1)}
+
+ /* --- découpage --- */
+ const blocs=[[]];let p=0;
+ for(const l of texte.split("\n")){const f=p+l.length;
+  if(!l.trim()){if(blocs.at(-1).length)blocs.push([])}
+  else{let a=p;const r=/(?:[.!?]\s+(?=[A-ZÀ-Ý])|\s*;\s*)/g;let m;while((m=r.exec(l))){const avant=l.slice(0,m.index);if(m[0][0]==="."&&/(?:^|\s)(?:M|Mme|Mlle|Dr|St|Ste|[A-Z]|lun|mar|mer|jeu|ven|sam|dim|av|bd)$/i.test(avant))continue;
+     const c=p+m.index+(/^[.!?]/.test(m[0])?1:0);blocs.at(-1).push([a,c]);a=p+m.index+m[0].length}
+   if(a<f)blocs.at(-1).push([a,f])}
+  p=f+1}
+
+ const comptes={};
+ const ajoute=(S,o)=>{const base=hache(S.brut.trim()+"|"+(o.brutSub||"")+"|"+o.date+"|"+(o.debut??""));const c=comptes[base]=(comptes[base]||0)+1;
+  delete o.brutSub;const passe=(o.rec?o.rec.fin||"9":o.fin||o.date)<auj;
+  evs.push({cle:base+(c>1?"-"+c:""),lieu:"",rec:null,avis:[],...o,passe,coche:!passe&&!o.annule,pos:[S.deb,S.fin]})};
+ let reste=null;
+ for(const bl of blocs){
+  const segs=bl.map(([a,b])=>segment(a,b)).filter(s=>!s.ignore);if(!segs.length)continue;
+  const texteSeg=segs.filter(s=>s.titre&&!s.poli),estD=s=>s.dates.length||s.rec;
+  const prem=texteSeg.length&&!estD(texteSeg[0])&&segs.indexOf(texteSeg[0])<segs.findIndex(estD)&&!/:\s*$/.test(texteSeg[0].brut);
+  let cur=null,libre=null;const groupes=[];
+  for(const s of segs){
+   if(estD(s)){cur={s,titre:s.titre,lieu:s.lieu,subs:[],notes:[]};groupes.push(cur);if(!cur.titre&&libre&&prem){cur.titre=libre.titre;cur.dAvant=libre.brut}libre=null}
+   else if(cur&&s.heures.length)cur.subs.push(s);
+   else if(s.poli)continue;
+   else{if(cur&&s.lieu&&!cur.lieu&&!s.titre){cur.lieu=s.lieu;cur.notes.push(s.brut);continue}
+    if(cur&&!cur.titre&&s.titre&&!prem){cur.titre=s.titre;if(!cur.lieu)cur.lieu=s.lieu;cur.notes.push(s.brut);continue}
+    if(cur&&!cur.lieu&&s.lieu&&groupes.length===1&&/^\s*(?:lieu|adresse)/i.test(s.brut))cur.lieu=s.lieu;
+    if(cur)cur.notes.push(s.brut);if(s.titre)libre=s}
+  }
+  for(const g of groupes){const s=g.s;
+   if(!g.titre&&reste&&g===groupes[0])g.titre=reste.titre;
+   if(!g.titre&&g.lieu&&!g.subs.some(x=>x.titre)){g.titre=g.lieu;g.lieu=""}
+   const st=g.subs.filter(x=>x.titre);
+   const eclate=!s.heures.length&&!s.rec&&s.dates.length===1&&!s.dates[0].f&&(st.length>=2||(!g.titre&&st.length>=1));
+   if(eclate){for(const x of g.subs){if(!x.titre)continue;const d=s.dates[0],hs=x.heures.filter(h=>h.b!=null).length>1?x.heures:x.heures.slice(0,1);
+     for(const h of hs)ajoute({...x},{titre:x.titre,date:d.s,debut:h.a,finH:h.b,duree:x.duree,lieu:x.lieu||g.lieu,avis:d.av?[d.av]:[],desc:[g.titre,x.brut.trim()].filter(Boolean).join("\n"),annule:x.annule,brutSub:d.s})}
+    continue}
+   if(g.subs.length&&!s.heures.length){s.heures=g.subs[0].heures;s.heures.forEach(h=>h.i=1e6);if(!s.duree)s.duree=g.subs[0].duree}
+   if(!g.lieu)g.lieu=(g.subs.find(x=>x.lieu)||{}).lieu||"";
+   const desc=[g.dAvant,s.brut,...g.subs.map(x=>x.brut),...g.notes].filter(Boolean).map(x=>x.trim()).join("\n").slice(0,900);
+   const comm=[];if(!g.titre)comm.push("Titre introuvable : à compléter.");if(s.annule)comm.push("Le texte parle d'une annulation : événement décoché.");
+   const T=g.titre||"Événement";
+   if(s.rec){const r=s.rec,d0=s.dates[0];let dep=auj,fin="";const av=[...comm];
+    if(d0){if(d0.f){dep=d0.s;fin=d0.f}else if(/jusqu'au?\s*(?:le\s*)?$|avant\s*(?:le\s*)?$/.test(N.slice(s.deb,s.deb+d0.i)))fin=d0.s;else{dep=d0.s;const d1=s.dates[1];if(d1)fin=d1.s}
+      if(d0.av)av.push(d0.av)}
+    if(r.freq==="WEEKLY"){let k=0;while(!r.jours.includes(jourDe(dep))&&k++<7)dep=plus(dep,1)}
+    if(!fin)av.push("Pas de date de fin : l'événement se répétera sans limite. Fixez-la dans « Modifier ».");
+    if(s.exFlou)av.push("Exceptions (vacances, jours fériés) non retirées : à supprimer dans l'agenda.");
+    const hs=s.heures.filter(h=>h.b!=null).length>1?s.heures:s.heures.slice(0,1);
+    if(fin&&fin<dep){soucis.push(`« ${s.brut.trim()} » : aucune date possible avant la fin indiquée.`);continue}
+    for(const h of hs.length?hs:[null])ajoute(s,{titre:T,date:dep,debut:h?h.a:null,finH:h?h.b:null,duree:s.duree,lieu:g.lieu,rec:{...r,fin,sauf:s.ex.map(e=>e.s)},avis:av,desc,annule:s.annule});
+    continue}
+   const ds=s.dates,multi=[...new Set(ds.map(d=>d.i))];
+   const morceau=i=>{const k=multi.indexOf(i),a=ds.find(d=>d.i===i).j,b=k+1<multi.length?multi[k+1]:s.brut.length;return[a,b]};
+   let propres=null;
+   if(multi.length>1&&!titre(s,0,multi[0])){const t=multi.map(i=>titre(s,...morceau(i)));if(t.every(Boolean))propres=t}
+   const parDate=multi.map(i=>{const[a,b]=morceau(i);return s.heures.filter(h=>h.i>=a&&h.i<b)}),avant=s.heures.filter(h=>h.i<multi[0]||h.i>=1e6);
+   const communs=avant.length?avant:parDate.at(-1);
+   for(const d of ds){const k=multi.indexOf(d.i);let hs=parDate[k].length?parDate[k]:communs;hs=hs.filter(h=>h.b!=null).length>1?hs.filter(h=>h.b!=null):hs.slice(0,1);
+    const av=[...comm];if(d.av)av.push(d.av);
+    let t=propres?propres[k]:T;const lim=!hs.length&&!d.f&&d.lim;if(lim&&!/^(?:dernier|cl[oô]ture)/i.test(t))t=lim+t[0].toLowerCase()+t.slice(1);
+    const o={titre:t,date:d.s,duree:s.duree,lieu:g.lieu,avis:av,desc,annule:s.annule};
+    if(d.ha!=null){ajoute(s,{...o,debut:d.ha,finH:d.hb,fin:d.f});continue}
+    if(!hs.length){ajoute(s,{...o,debut:null,fin:d.f||d.s});continue}
+    for(const h of hs)ajoute(s,{...o,debut:h.a,finH:h.b,rec:d.f?{freq:"DAILY",jours:[],pas:1,fin:d.f,sauf:[]}:null})}
+  }
+  const der=segs.filter(s=>!s.poli&&s.titre).at(-1);reste=!groupes.length&&der?der:null;
+ }
+ marques.sort((a,b)=>a[0]-b[0]);
+ return{evs,marques,soucis:[...new Set(soucis)]}}
+
+/* ================= État ================= */
+const $=i=>document.getElementById(i),CLE="tout-a-l-agenda";
+let E={texte:"",ov:{},rappel:"60",duree:"60",prefixe:"",faits:{}};
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&typeof s==="object")E={...E,...s}}catch(e){}
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
+let evs=[],marques=[],soucis=[];const ouverts=new Set();
+const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function complet(e){ // applique durée par défaut puis corrections de l'utilisateur
+ const o={...e};
+ if(e.debut==null){o.journee=true;o.debut="09:00";o.finH="10:00";o.fin=e.fin||e.date}
+ else{o.journee=false;const d=e.debut,f=e.finH!=null?e.finH:d+(e.duree||+E.duree);o.debut=hm(d);o.finH=hm(f);o.fin=e.fin||(f>=1440||(f<=d)?plus(e.date,1):e.date)}
+ const v=E.ov[e.cle];if(v){Object.assign(o,v);if("recFin"in v&&o.rec)o.rec={...o.rec,fin:v.recFin}}
+ if(o.fin<o.date)o.fin=o.date;
+ if(!o.journee&&o.fin===o.date&&mn(o.finH)<=mn(o.debut))o.fin=plus(o.date,1);
+ return o}
+const titreFinal=o=>(E.prefixe.trim()?E.prefixe.trim()+" – ":"")+(o.titre.trim()||"Événement");
+const empreinte=o=>hache([titreFinal(o),o.date,o.journee?"":o.debut,o.lieu].join("|"));
+
+function calculer(){const r=analyser(E.texte);evs=r.evs;marques=r.marques;soucis=r.soucis;
+ let t="",p=0;for(const[a,b,c]of marques){if(a<p)continue;t+=h(E.texte.slice(p,a))+`<mark class="${c}" data-a="${a}">${h(E.texte.slice(a,b))}</mark>`;p=b}
+ $("calque").innerHTML=t+h(E.texte.slice(p))+"\n";$("effacer").hidden=!E.texte;dessiner()}
+
+const recTexte=r=>{let t=r.freq==="DAILY"?"Tous les jours":(r.pas===2?"Un ":"Tous les ")+r.jours.map(j=>JOURS[j]+(r.pas===2?"":"s")).join(r.pas===2?" / ":" et ")+(r.pas===2?" sur deux":"");
+ if(r.fin)t+=" jusqu'au "+enClair(r.fin).split(" ").slice(1).join(" ");if(r.sauf.length)t+=", sauf le "+r.sauf.map(s=>enClair(s).split(" ").slice(1,3).join(" ")).join(", le ");return t};
+function tete(o){const d=deIso(o.date);let q;
+ if(o.journee)q=o.fin>o.date?"Jusqu'au "+enClair(o.fin).split(" ").slice(0,3).join(" "):"Journée entière";
+ else{const lend=o.fin>plus(o.date,1)||(o.fin>o.date&&mn(o.finH)>mn(o.debut));q=heure(o.debut)+" à "+(lend?enClair(o.fin).split(" ").slice(0,3).join(" ")+", ":"")+heure(o.finH)}
+ const fait=E.faits[empreinte(o)];
+ return `<label class="coche"><input type="checkbox" data-c ${o.coche?"checked":""} aria-label="Garder ${h(titreFinal(o))}"></label>
+ <div class="jour">${JOURS[d.getDay()].slice(0,3)}.<b>${d.getDate()}</b>${["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."][d.getMonth()]}</div>
+ <div class="quoi"><strong>${h(titreFinal(o))}</strong><div class="infos"><span class="h">${q}</span>${o.lieu?`<span class="l">${h(o.lieu)}</span>`:""}${o.rec?`<span>${recTexte(o.rec)}</span>`:""}${o.passe?"<span>déjà passé</span>":""}${fait?"<span>déjà exporté</span>":""}</div></div>
+ <button class="modif" data-m aria-expanded="${ouverts.has(o.cle)}">${ouverts.has(o.cle)?"Fermer":"Modifier"}</button>`}
+function champs(o){return `<label class="large">Titre<input data-f="titre" value="${h(o.titre)}"></label>
+ <label class="jr large"><input type="checkbox" data-f="journee" ${o.journee?"checked":""}>Journée entière</label>
+ <label>Début<input type="date" data-f="date" value="${o.date}"></label>
+ ${o.journee?"":`<label>Heure de début<input type="time" data-f="debut" value="${o.debut}"></label>`}
+ ${o.rec&&!o.journee?"":`<label>Fin<input type="date" data-f="fin" value="${o.fin}"></label>`}
+ ${o.journee?"":`<label>Heure de fin<input type="time" data-f="finH" value="${o.finH}"></label>`}
+ ${o.rec?`<label>Répéter jusqu'au<input type="date" data-f="recFin" value="${o.rec.fin||""}"></label>`:""}
+ <label class="large">Lieu<input data-f="lieu" value="${h(o.lieu)}"></label>
+ <p class="source large">Dans le texte : ${h(o.desc)}</p>
+ <a class="lien large" style="padding-left:0" target="_blank" rel="noopener" href="${h(google(o))}">Ouvrir dans Google Agenda</a>`}
+const dedans=o=>`<div class="tete">${tete(o)}</div>${o.avis.length?`<p class="avis">${o.avis.map(h).join("<br>")}</p>`:""}${ouverts.has(o.cle)?`<div class="champs">${champs(o)}</div>`:""}`;
+let triés=[];
+function dessiner(){
+ triés=evs.map(complet).sort((a,b)=>(a.date+(a.journee?"":a.debut)).localeCompare(b.date+(b.journee?"":b.debut)));
+ let t="",m="";
+ if(soucis.length)t+=`<p class="avis" style="margin-bottom:10px;border:1px solid #f3d5bb;border-radius:4px">${soucis.map(h).join("<br>")}</p>`;
+ for(const o of triés){const k=o.date.slice(0,7);if(k!==m){m=k;const d=deIso(o.date);t+=`<h3 class="mois">${MOIS[d.getMonth()]} ${d.getFullYear()}</h3>`}
+  t+=`<article class="ev${o.coche?"":" off"}" data-k="${o.cle}">${dedans(o)}</article>`}
+ if(!triés.length)t+=E.texte.trim()?`<div class="vide"><p>Aucune date repérée dans ce texte.</p><p>Formes comprises : « mardi 12 janvier à 18h30 », « 12/01/2027 14h-16h », « du 8 au 12 février », « tous les jeudis jusqu'au 30 juin ».</p></div>`
+  :`<div class="vide"><p>Les événements apparaîtront ici dès que vous aurez collé un texte.</p><p><button class="bouton2" id="exemple">Essayer avec un exemple</button></p></div>`;
+ $("liste").innerHTML=t;pied()}
+function pied(){const n=triés.length,c=triés.filter(o=>o.coche),a=c.filter(o=>o.avis.length).length;
+ $("pied").hidden=$("reglages").hidden=!n;$("tous").hidden=n<2;$("tous").textContent=c.length===n?"Tout décocher":"Tout cocher";
+ $("deja").hidden=!c.some(o=>E.faits[empreinte(o)])||c.every(o=>E.faits[empreinte(o)]);
+ $("etat").textContent=a?`${a} événement${a>1?"s":""} à vérifier avant l'envoi`:c.length?"Tout semble cohérent":"Rien de coché";
+ $("exporter").disabled=!c.length;$("exporter").textContent=c.length>1?`Télécharger les ${c.length} événements`:"Télécharger l'événement"}
+const carte=k=>[...document.querySelectorAll(".ev")].find(x=>x.dataset.k===k);
+const relire=k=>{const i=triés.findIndex(o=>o.cle===k);triés[i]=complet(evs.find(e=>e.cle===k));return triés[i]};
+const note=(k,o)=>{E.ov[k]={...E.ov[k],...o};garder()};
+
+$("liste").addEventListener("click",e=>{
+ if(e.target.id==="exemple"){mettre(exemple());return}
+ const a=e.target.closest(".ev");if(!a)return;const k=a.dataset.k;
+ if(e.target.closest("[data-m]")){const f=ouverts.has(k);f?ouverts.delete(k):ouverts.add(k);f?dessiner():a.innerHTML=dedans(relire(k));const b=carte(k);b.querySelector("[data-m]").focus({preventScroll:true});if(!f)viser(k)}
+});
+$("liste").addEventListener("change",e=>{const a=e.target.closest(".ev");if(!a)return;const k=a.dataset.k,t=e.target;
+ if("c"in t.dataset){note(k,{coche:t.checked});relire(k);a.classList.toggle("off",!t.checked);pied();return}
+ const f=t.dataset.f;if(!f)return;const o=relire(k);
+ if(t.type!=="checkbox"&&!t.value&&["date","debut","fin","finH"].includes(f)){t.value=o[f];return}
+ const v={[f]:t.type==="checkbox"?t.checked:t.value};
+ if(f==="date"){const ec=Math.round((deIso(o.fin)-deIso(o.date))/864e5);v.fin=plus(t.value,ec)}
+ if(f==="debut"){const dur=(mn(o.finH)-mn(o.debut)+1440)%1440||1440;if(o.fin<=plus(o.date,1)){const z=mn(t.value)+dur;v.finH=hm(z);v.fin=plus(o.date,z>=1440?1:0)}}
+ if(f==="finH"&&o.fin<=plus(o.date,1)&&mn(t.value)>mn(o.debut))v.fin=o.date;
+ if(f==="journee"&&t.checked&&!o.rec&&o.fin===plus(o.date,1))v.fin=o.date;
+ if(f==="fin"&&t.value<o.date)v.fin=o.date;
+ note(k,v);const n=relire(k);a.querySelector(".tete").innerHTML=tete(n);
+ if(f==="journee"){a.querySelector(".champs").innerHTML=champs(n);a.querySelector("[data-f=journee]").focus()}
+ else{for(const i of a.querySelectorAll("[data-f]"))if(i!==t&&i.type!=="checkbox")i.value=i.dataset.f==="recFin"?n.rec.fin:n[i.dataset.f];a.querySelector(".champs a").href=google(n)}
+ pied()});
+function viser(k){const e=evs.find(x=>x.cle===k);if(!e)return;const m=[...$("calque").querySelectorAll("mark")].filter(x=>+x.dataset.a>=e.pos[0]&&+x.dataset.a<e.pos[1]);
+ if(m[0]){$("feuille").scrollTo({top:Math.max(0,m[0].offsetTop-60)});m.forEach(x=>x.style.outline="2px solid #17233b");setTimeout(()=>m.forEach(x=>x.style.outline=""),1600)}}
+$("texte").addEventListener("click",()=>{const t=$("texte");if(t.selectionStart!==t.selectionEnd||innerWidth<821)return;const e=evs.find(x=>t.selectionStart>=x.pos[0]&&t.selectionStart<=x.pos[1]);if(!e)return;
+ const c=carte(e.cle);if(c){c.scrollIntoView({block:"nearest"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}});
+
+function mettre(t){t=t.replace(/\r\n?/g,"\n").normalize("NFC");E.texte=t;if($("texte").value!==t)$("texte").value=t;
+ garder();calculer();const vus=new Set(evs.map(e=>e.cle));if(Object.keys(E.ov).length>400)for(const k in E.ov)if(!vus.has(k))delete E.ov[k]}
+let att;$("texte").addEventListener("input",()=>{const v=$("texte").value;$("calque").textContent=v+"\n";clearTimeout(att);
+ const n=v.normalize("NFC");if(n!==v){const p=$("texte").selectionStart;$("texte").value=n;$("texte").setSelectionRange(p-(v.length-n.length),p-(v.length-n.length))}
+ E.texte=n;att=setTimeout(()=>{garder();calculer()},120)});
+$("coller").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t.trim()){mettre(t);$("feuille").scrollTop=0;return}}catch(e){}$("texte").focus();$("texte").select()};
+let ancien="";$("effacer").onclick=()=>{ancien=E.texte;mettre("");$("texte").focus();$("t1").innerHTML='Le texte reçu <button class="lien" id="annuler">Annuler l\'effacement</button>';$("annuler").onclick=()=>{mettre(ancien);$("t1").textContent="Le texte reçu"};setTimeout(()=>{if($("annuler"))$("t1").textContent="Le texte reçu"},8000)};
+$("tous").onclick=()=>{const v=!triés.every(o=>o.coche);for(const o of triés)E.ov[o.cle]={...E.ov[o.cle],coche:v};garder();dessiner()};
+$("deja").onclick=()=>{for(const o of triés)if(E.faits[empreinte(o)])E.ov[o.cle]={...E.ov[o.cle],coche:false};garder();dessiner()};
+for(const i of["rappel","duree","prefixe"]){$(i).value=E[i];$(i).addEventListener("input",()=>{E[i]=$(i).value;garder();dessiner()})}
+
+/* ================= Sortie iCalendar ================= */
+const fuseau=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return""}};
+const CET=/^Europe\/(Paris|Brussels|Luxembourg|Monaco|Zurich|Berlin|Madrid|Rome|Amsterdam|Vienna)$/;
+const VTZ=z=>["BEGIN:VTIMEZONE","TZID:"+z,"BEGIN:DAYLIGHT","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT","BEGIN:STANDARD","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
+const dc=s=>s.replace(/-/g,""),utc=d=>d.toISOString().replace(/[-:]|\.\d+/g,"");
+const ech=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+const plier=l=>{const e=new TextEncoder();let o="",c=0;for(const ch of l){const n=e.encode(ch).length;if(c+n>74){o+="\r\n ";c=1}o+=ch;c+=n}return o};
+function regle(o,z){const r=o.rec;let t="FREQ="+r.freq;if(r.pas>1)t+=";INTERVAL="+r.pas;if(r.freq==="WEEKLY")t+=";BYDAY="+r.jours.map(j=>["SU","MO","TU","WE","TH","FR","SA"][j]).join(",");
+ if(r.fin){const d=deIso(r.fin);d.setHours(23,59,59);t+=";UNTIL="+(o.journee?dc(r.fin):z?utc(d):dc(r.fin)+"T235959")}return t+";WKST=MO"}
+function premier(o){ // une date modifiée doit rester un jour de la série
+ if(!o.rec||o.rec.freq!=="WEEKLY"||o.rec.jours.includes(jourDe(o.date)))return o;let e=0,d=o.date;while(!o.rec.jours.includes(jourDe(d))){d=plus(d,1);e++}return{...o,date:d,fin:plus(o.fin,e)}}
+function ics(liste,maint=new Date()){const z=CET.test(fuseau())?fuseau():"",L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daily Claude Apps//Tout a l'agenda//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ if(z&&liste.some(o=>!o.journee))L.push(...VTZ(z));
+ for(let o of liste){o=premier(o);const q=(n,d,t)=>o.journee?`${n};VALUE=DATE:${dc(d)}`:`${n}${z?";TZID="+z:""}:${dc(d)}T${t.replace(":","")}00`;
+  L.push("BEGIN:VEVENT","UID:"+o.cle+"@tout-a-l-agenda","DTSTAMP:"+utc(maint),"SEQUENCE:"+Math.floor(maint/6e4),q("DTSTART",o.date,o.debut),q("DTEND",o.journee?plus(o.fin,1):o.fin,o.finH),"SUMMARY:"+ech(titreFinal(o)));
+  if(o.lieu.trim())L.push("LOCATION:"+ech(o.lieu.trim()));if(o.desc)L.push("DESCRIPTION:"+ech(o.desc));
+  if(o.rec){L.push("RRULE:"+regle(o,z));for(const s of o.rec.sauf)L.push(q("EXDATE",s,o.debut))}
+  if(o.journee)L.push("TRANSP:TRANSPARENT");
+  if(E.rappel)for(const m of E.rappel.split(","))L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+ech(titreFinal(o)),"TRIGGER:"+(o.journee?(+m>=1440?"-PT6H":"PT8H"):"-PT"+m+"M"),"END:VALARM");
+  L.push("END:VEVENT")}
+ L.push("END:VCALENDAR");return L.map(plier).join("\r\n")+"\r\n"}
+function google(o){o=premier(o);const u=new URLSearchParams({action:"TEMPLATE",text:titreFinal(o),dates:o.journee?dc(o.date)+"/"+dc(plus(o.fin,1)):dc(o.date)+"T"+o.debut.replace(":","")+"00/"+dc(o.fin)+"T"+o.finH.replace(":","")+"00",details:o.desc.slice(0,700),location:o.lieu});
+ if(!o.journee&&fuseau())u.set("ctz",fuseau());if(o.rec)u.set("recur","RRULE:"+regle(o,1));return"https://calendar.google.com/calendar/render?"+u}
+const fichier=()=>new File([ics(triés.filter(o=>o.coche))],"agenda-"+iso(new Date())+".ics",{type:"text/calendar"});
+function fini(){const n=triés.filter(o=>o.coche);for(const o of n)E.faits[empreinte(o)]=1;const ks=Object.keys(E.faits);while(ks.length>1500)delete E.faits[ks.shift()];garder();dessiner();
+ $("etat").textContent=`Fichier prêt (${n.length} événement${n.length>1?"s":""}) : ouvrez-le pour l'ajouter à votre agenda.`}
+$("exporter").onclick=()=>{const f=fichier(),a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);fini()};
+try{if(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.ics",{type:"text/calendar"})]})){$("partager").hidden=false;$("partager").onclick=async()=>{if(!triés.some(o=>o.coche))return;try{await navigator.share({files:[fichier()],title:"Agenda"});fini()}catch(e){}}}}catch(e){}
+
+/* ================= Exemple, toujours à venir ================= */
+function exemple(){const a=iso(new Date()),pro=(j,n)=>{let d=plus(a,n);while(jourDe(d)!==j)d=plus(d,1);return d},c=s=>enClair(s).split(" ").slice(0,3).join(" "),n=s=>enClair(s).split(" ").slice(1,3).join(" ");
+ const f=pro(4,30),t=pro(6,24),v=pro(5,45);
+ return `Chers parents,
+
+La réunion de rentrée aura lieu le ${c(pro(2,9))} à 18h30 en salle polyvalente. Merci de rendre la fiche sanitaire avant le ${n(pro(5,4))}.
+
+Entraînement tous les mercredis de 14h à 15h30 au gymnase Jean-Moulin jusqu'au ${enClair(pro(3,150)).split(" ").slice(1).join(" ")}
+
+${c(t)[0].toUpperCase()+c(t).slice(1)}
+9h : accueil des équipes
+10h-12h : matchs de poule
+14h : finales
+
+Photo de classe : ${JOURS[(jourDe(f)+1)%7]} ${n(f)} à 9h15
+Stage à Fontainebleau du ${n(v)} au ${n(plus(v,2))}
+
+Bien à vous,
+Le bureau`}
+$("texte").value=E.texte;calculer();
+</script>
+</body>
+</html>
