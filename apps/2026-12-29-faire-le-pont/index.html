@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Faire le pont</title>
+<meta name="description" content="Placez vos congés de l'année au meilleur endroit, seul ou à deux, avec le décompte exact de votre employeur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23123647'/%3E%3Cpath d='M3 10h26v14h-4a5 5 0 0 0-10 0h-2a5 5 0 0 0-10 0z' fill='%23ff7a4d'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#123647;--soft:#4b6876;--bg:#dfeaed;--paper:#fff;--line:#b9ced5;--off:#cfdfe4;--stone:#8fabb6;--hol:#f7c843;--p0:#cf4520;--p1:#3f4fb5;--school:#1b8a7a;
+--txt:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--txt)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #0b7fa5;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.top{background:var(--ink);color:#fff}
+.top .wrap{padding-top:16px;padding-bottom:0}
+.back{color:#b9d3dd;text-decoration:none;font-size:14px}
+.back:hover{color:#fff}
+.head{display:flex;align-items:end;gap:28px;justify-content:space-between;flex-wrap:wrap;padding:10px 0 18px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:-.03em;font-weight:800}
+.head p{max-width:46ch;color:#d3e3e9;margin-top:8px}
+.arches{height:26px;margin-top:0;background:radial-gradient(circle at 50% 100%,transparent 0 19px,var(--p0) 19.6px) 50% 0/52px 26px repeat-x var(--bg)}
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:10px 26px;align-items:center;padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
+.bal{display:flex;align-items:baseline;gap:8px;font-size:15px}
+.bal b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.bal.over b{color:#b3130f}
+.dot{width:12px;height:12px;border-radius:3px;background:var(--p0);align-self:center;flex:none}
+.dot.p1{background:var(--p1)}.dot.both{background:linear-gradient(90deg,var(--p0) 50%,var(--p1) 50%)}
+.jump{margin-left:auto;display:flex;gap:4px}
+.jump a{color:var(--ink);font-size:15px;padding:7px 10px;border-radius:6px;text-decoration:none}
+.jump a:hover{background:var(--bg)}
+main{display:grid;grid-template-columns:390px minmax(0,1fr);gap:26px;align-items:start;padding-top:24px;padding-bottom:60px}
+.panel{background:var(--paper);border-radius:10px;padding:18px;margin-bottom:18px}
+h2{font-size:20px;line-height:1.2;letter-spacing:-.01em}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Modifier";font-size:14px;color:var(--soft);text-decoration:underline}
+details[open]>summary::after{content:"Replier"}
+.know summary::after{content:"Lire"}
+.sub{color:var(--soft);font-size:14.5px;margin-top:4px}
+.f{display:block;margin-top:14px}
+.f>span,.lab{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+select,input[type=text],input[type=number],input[type=date]{width:100%;min-height:42px;border:1px solid #86a3af;border-radius:6px;background:#fff;padding:7px 10px}
+select{text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.chk{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:15px;cursor:pointer}
+.chk input{width:19px;height:19px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{min-height:42px;border:1px solid #86a3af;background:#fff;border-radius:6px;padding:0;color:var(--soft)}
+.days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.person{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
+.btn{min-height:44px;border-radius:7px;border:1px solid var(--ink);background:#fff;padding:8px 15px;font-weight:600}
+.btn:hover{background:#eaf2f4}
+.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#1c5068}
+.btn.small{min-height:40px;padding:6px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;border:1px solid #86a3af;border-radius:7px;background:#fff;padding:6px 11px;font-size:15px;display:inline-flex;align-items:center;gap:7px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.step{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #dbe7eb}
+.step div{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:40px;border:1px solid #86a3af;background:#fff;border-radius:6px;font-size:20px;line-height:1}
+.step output{width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.msg{margin-top:12px;font-size:15px;background:#eaf2f4;border-radius:6px;padding:10px 12px}
+.sug{border-top:1px solid var(--line);padding:14px 0 12px}
+.sug:last-child{padding-bottom:0}
+.sug .l{display:flex;justify-content:space-between;gap:12px;align-items:end}
+.sug strong{font-size:18px;line-height:1.2;display:block}
+.sug .d{font-size:14.5px;color:var(--soft)}
+.strip{display:flex;margin:10px 0 9px}
+.strip i{flex:1;max-width:34px;font-style:normal;text-align:center;font-size:11px;color:var(--soft);line-height:1.5}
+.strip i::before{content:"";display:block;height:30px;background:var(--stone);border-top:5px solid var(--ink)}
+.strip i.h::before{background:var(--hol)}
+.strip i.a::before{--c:var(--p0);background:radial-gradient(ellipse 41% 76% at 50% 100%,transparent 97%,var(--c) 100%)}
+.strip i.a.p1::before{--c:var(--p1)}
+.strip i.a.both::before{background:radial-gradient(ellipse 41% 76% at 50% 100%,#fff 97%,transparent 100%),linear-gradient(90deg,var(--p0) 50%,var(--p1) 50%)}
+.tools{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;margin-top:12px}
+.range{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.range label{font-size:14px}.range input{width:150px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:14px;color:var(--soft);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:15px;height:15px;border-radius:3px;border:1px solid var(--line);background:#fff}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 20px;margin-top:18px}
+.month h3{font-size:16px;margin-bottom:5px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.g>span{font-size:12px;text-align:center;color:var(--soft)}
+.day{position:relative;height:34px;border:0;border-radius:4px;background:#f3f7f8;padding:0;font-size:14px;font-variant-numeric:tabular-nums;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.day:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.off{background:var(--off)}
+.day.hol{background:var(--hol);font-weight:700}
+.day.lv{background:var(--p0);color:#fff;font-weight:700}
+.day.past{opacity:.5}
+.day.blk{background:repeating-linear-gradient(135deg,#f3f7f8 0 4px,#9fb4bc 4px 6px)}
+.day.sc::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:var(--school)}
+.day.lv.sc::after{background:#fff}
+.duo .day{height:40px;padding-bottom:13px}
+.duo .day.sc::after{bottom:1px;height:2px}
+.duo .day u{position:absolute;left:3px;right:3px;bottom:4px;height:10px;display:grid;grid-template-rows:1fr 1fr;gap:1px}
+.duo .day u b{border-radius:2px}
+.duo .day u b.y0{background:var(--p0)}.duo .day u b.y1{background:var(--p1)}.duo .day u b.o{background:#9db7c0}
+.plan{display:grid;gap:0;margin-top:6px}
+.trip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.trip .n{min-width:58px;text-align:center;line-height:1.05;font-size:13px;color:var(--soft)}
+.trip .n b{display:block;font-size:27px;color:var(--ink);font-variant-numeric:tabular-nums}
+.trip p{font-size:14.5px;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.know p{margin-top:10px;font-size:15px;max-width:70ch}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;z-index:50;max-width:calc(100vw - 32px);width:max-content;font-size:15px}
+#toast button{background:none;border:0;color:#ffc2ab;font-weight:700;text-decoration:underline;min-height:34px}
+textarea{width:100%;font:inherit;margin-top:12px;border:1px solid #86a3af;border-radius:6px;padding:10px;color:inherit;resize:vertical}
+@media(max-width:1080px){.months{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:340px minmax(0,1fr);gap:18px}}
+@media(max-width:820px){
+ .wrap{padding-left:14px;padding-right:14px}
+ main{display:block;padding-top:14px}
+ .panel{padding:16px 14px;margin-bottom:14px}
+ .bar .wrap{gap:4px 16px}
+ .jump{margin-left:-8px;width:calc(100% + 16px);justify-content:space-between}
+ .jump a{padding:5px 8px}
+}
+@media(max-width:600px){.months{grid-template-columns:1fr}.day{height:42px;font-size:16px}.duo .day{height:46px}.range{width:100%}.range label{flex:1}.range input{width:100%;padding:7px 5px}.trip{grid-template-columns:auto 1fr}.trip .btn{grid-column:2;justify-self:start}}
+@media print{body{background:#fff}.top,.bar,aside,.tools,.acts,.know,#toast,.trip .btn,#calsub,textarea{display:none!important}main{display:block;padding:0}.panel{padding:0}.months{grid-template-columns:repeat(4,1fr);gap:10px}.day,.duo .day{height:20px;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.duo .day{height:26px}.month,.trip{break-inside:avoid}.legend i,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="back" href="../../index.html">← Galerie</a>
+<div class="head"><div><h1>Faire le pont</h1><p id="intro"></p></div></div>
+</div><div class="arches" aria-hidden="true"></div></header>
+<div class="bar"><div class="wrap"><div id="bals" style="display:contents" aria-live="polite"></div>
+<nav class="jump" aria-label="Aller à"><a href="#idees">Idées</a><a href="#cal">Calendrier</a><a href="#plan">Mes congés</a></nav></div></div>
+<main class="wrap">
+<aside>
+<details class="panel" id="setup"><summary><div><h2>Ma situation</h2><p class="sub" id="setsum"></p></div></summary><div id="form"></div></details>
+<section class="panel"><h2>Répartir mes jours</h2><p class="sub">Choisissez vos grandes coupures, l'appli trouve les dates les moins coûteuses.</p>
+<div id="who1" class="f"></div>
+<div id="steps" style="margin-top:8px"></div>
+<label class="f"><span>Les coupures de 2 ou 3 semaines</span><select id="when"><option value="ete">en juillet ou août</option><option value="mo">entre mai et octobre</option><option value="tout">n'importe quand</option></select></label>
+<label class="chk"><input type="checkbox" id="ponts"><span>Utiliser le reste pour faire des ponts</span></label>
+<label class="chk" id="scl"><input type="checkbox" id="sconly"><span>Les semaines tombent pendant les vacances scolaires</span></label>
+<button class="btn main" id="auto" style="width:100%;margin-top:14px">Proposer un plan</button>
+<div class="msg" id="automsg" hidden role="status"></div></section>
+<section class="panel" id="idees"><h2>Les meilleures dates</h2>
+<div class="chips f" id="lens" role="group" aria-label="Durée"></div>
+<label class="f"><span>Période</span><select id="per"></select></label>
+<div id="sugs" style="margin-top:14px"></div></section>
+</aside>
+<div>
+<section class="panel" id="cal"><h2 id="calh"></h2><p class="sub" id="calsub">Touchez un jour pour le poser ou le retirer. À la souris, vous pouvez glisser sur plusieurs jours.</p>
+<div class="tools"><div><span class="lab">Je pose pour</span><div class="chips" id="brush" role="group" aria-label="Je pose pour"></div></div>
+<div class="range"><label>Du<input type="date" id="r1"></label><label>au<input type="date" id="r2"></label><button class="btn" id="rgo">Poser</button></div></div>
+<div class="legend" id="legend"></div><div class="months" id="months"></div></section>
+<section class="panel" id="plan"><h2>Mes congés</h2><p class="sub" id="plansum"></p><div class="plan" id="trips"></div>
+<div class="acts" id="acts"></div><textarea id="req" rows="8" hidden aria-label="Demande de congés"></textarea></section>
+<details class="panel know"><summary><h2>Comment les jours sont comptés</h2></summary>
+<p><b>Jours ouvrés.</b> On compte cinq jours par semaine, du premier jour où vous auriez dû travailler jusqu'à la veille de la reprise. Une semaine coûte 5 jours.</p>
+<p><b>Jours ouvrables.</b> Même principe, mais le samedi compte aussi. Une semaine coûte 6 jours, et poser un seul vendredi en coûte 2.</p>
+<p><b>Temps partiel.</b> Dans ces deux méthodes, vos jours habituellement non travaillés comptent s'ils tombent après le début du congé. Pour un salarié absent le mercredi, poser lundi et mardi coûte donc 3 jours.</p>
+<p><b>Jours réellement travaillés.</b> Seuls les jours où vous seriez venu sont comptés. C'est le cas habituel des RTT et des soldes calculés au prorata.</p>
+<p><b>Jours fériés.</b> Ils ne sont pas décomptés quand ils sont chômés dans votre entreprise. Le lundi de Pentecôte dépend de l'accord sur la journée de solidarité.</p>
+<p><b>Fractionnement.</b> Prendre une partie du congé principal entre novembre et avril peut donner droit à 1 ou 2 jours de plus, sauf accord collectif contraire ou renonciation. L'appli ne les ajoute pas : demandez à votre employeur.</p>
+<p>Votre accord d'entreprise peut prévoir d'autres règles, et c'est votre bulletin de paie qui fait foi pour le solde. Vacances scolaires : calendrier de métropole hors Corse, connu jusqu'à l'été 2028.</p></details>
+</div></main>
+<div id="toast" role="status" hidden><span></span><button hidden>Annuler</button></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const JR=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"],JS=["lun.","mar.","mer.","jeu.","ven.","sam.","dim."],JL="LMMJVSD";
+const num=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/DAY);
+const dt=n=>new Date(n*DAY),iso=n=>dt(n).toISOString().slice(0,10),par=s=>{const[a,b,c]=s.split("-").map(Number);return num(a,b,c)};
+const dow=n=>((n+3)%7+7)%7; // lundi = 0
+const pl=(n,w)=>n+" "+w.split(" ").map(x=>n>1?x+(/s$/.test(x)?"":"s"):x).join(" ");
+const dnum=n=>dt(n).getUTCDate()===1?"1er":String(dt(n).getUTCDate()),mon=n=>dt(n).getUTCMonth(),yr=n=>dt(n).getUTCFullYear();
+const short=n=>JS[dow(n)]+" "+dnum(n)+" "+MS[mon(n)],long=n=>JR[dow(n)]+" "+dnum(n)+" "+MO[mon(n)];
+const now=new Date(),TODAY=num(now.getFullYear(),now.getMonth()+1,now.getDate());
+const Y0=Math.max(2027,now.getFullYear()),YEARS=[Y0,Y0+1];
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114;return num(y,Math.floor(q/31),q%31+1)}
+function holidays(y){const e=easter(y);return [[num(y,1,1),"Jour de l'an"],[e-2,"Vendredi saint","als"],[e+1,"Lundi de Pâques"],[num(y,5,1),"Fête du Travail"],[num(y,5,8),"Victoire 1945"],[e+39,"Ascension"],[e+50,"Lundi de Pentecôte","pent"],[num(y,7,14),"Fête nationale"],[num(y,8,15),"Assomption"],[num(y,11,1),"Toussaint"],[num(y,11,11),"Armistice"],[num(y,12,25),"Noël"],[num(y,12,26),"Saint-Étienne","als"]]}
+// [premier jour, veille de la reprise] ; éducation nationale, métropole hors Corse
+const ALL=[["2026-12-19","2027-01-03"],["2027-05-07","2027-05-07"],["2027-07-03","2027-09-01"],["2027-10-23","2027-11-07"],["2027-12-18","2028-01-02"],["2028-05-26","2028-05-28"],["2028-07-04","2028-08-31"]];
+const SCH={A:[["2027-02-13","2027-02-28"],["2027-04-10","2027-04-25"],["2028-02-19","2028-03-05"],["2028-04-22","2028-05-08"]],B:[["2027-02-20","2027-03-07"],["2027-04-17","2027-05-02"],["2028-02-05","2028-02-20"],["2028-04-08","2028-04-23"]],C:[["2027-02-06","2027-02-21"],["2027-04-03","2027-04-18"],["2028-02-12","2028-02-27"],["2028-04-15","2028-05-01"]]};
+
+const person=n=>({name:n,days:[1,1,1,1,1,0,0],mode:"ouvres",cycle:"civ",b1:25,b2:25,pent:0,als:0});
+let S={year:YEARS[0],zone:"",couple:0,p:[person("Moi"),person("Partenaire")],lv:[{},{}],blk:{},brush:"0",cmp:{3:0,2:1,1:1},when:"ete",ponts:1,sconly:0,len:"pont",per:"",setup:1};
+const KEY="faire-le-pont-v1";
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.p&&o.lv)S=Object.assign(S,o)}catch(e){}
+if(!YEARS.includes(S.year))S.year=YEARS[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let more=0,C;
+
+/* Contexte de calcul : tableaux jour par jour, du 1er déc. précédent au 31 janv. suivant */
+function build(){
+ const y=S.year,a=num(y-1,12,1),b=num(y+1,1,31),N=b-a+1;
+ C={a,N,y0:num(y,1,1)-a,y1:num(y,12,31)-a,min:TODAY+1-a,hn:{},off:[],cls:[],L:[],hol:[],sch:new Uint8Array(N),j1:num(y,6,1)-a,blk:new Uint8Array(N)};
+ const H=[y-1,y,y+1].flatMap(holidays);
+ C.ps=S.couple?[0,1]:[0];
+ for(const p of C.ps){const P=S.p[p],hol=new Uint8Array(N),off=new Uint8Array(N),cls=new Uint8Array(N),L=new Uint8Array(N);
+  for(const[d,n,k]of H){const i=d-a;if(i<0||i>=N)continue;if(k==="als"&&!P.als)continue;if(k==="pent"&&P.pent){C.hn[i]=C.hn[i]||n+" (travaillé)";continue}hol[i]=1;C.hn[i]=n}
+  const w=P.days.map(Boolean);let set;
+  if(P.mode==="ouvrables"){const rest=!w[6]?6:w.indexOf(false);set=w.map((_,i)=>i!==rest)}
+  else{set=w.slice();for(let i=0;i<5&&set.filter(Boolean).length<5;i++)set[i]=true}
+  for(let i=0;i<N;i++){const k=dow(a+i);off[i]=!w[k]||hol[i]?1:0;cls[i]=set[k]&&!hol[i]?1:0;L[i]=S.lv[p][iso(a+i)]&&!off[i]?1:0}
+  C.off[p]=off;C.cls[p]=cls;C.L[p]=L;C.hol[p]=hol}
+ if(S.zone)for(const[s,e]of ALL.concat(SCH[S.zone]))for(let d=par(s);d<=par(e);d++)if(d>=a&&d<=b)C.sch[d-a]=1;
+ for(const k in S.blk){const i=par(k)-a;if(i>=0&&i<N)C.blk[i]=1}
+}
+/* Décompte : du premier jour posé d'une coupure à la veille de la reprise. Renvoie [avant juin, après] */
+function count(p,L,from=0,to=C.N-1){
+ const off=C.off[p],cls=C.cls[p],trav=S.p[p].mode==="travailles",civ=S.p[p].cycle==="civ";let on=false,r=[0,0];
+ for(let i=0;i<C.N;i++){if(!L[i]&&!off[i]){on=false;continue}if(L[i])on=true;
+  if(on&&i>=from&&i<=to&&(trav?L[i]:cls[i]))r[civ||i<C.j1?0:1]++}
+ return r}
+const budget=p=>S.p[p].cycle==="civ"?[+S.p[p].b1||0,0]:[+S.p[p].b1||0,+S.p[p].b2||0];
+const left=p=>{const c=count(p,C.L[p]),b=budget(p);return[b[0]-c[0],b[1]-c[1]]};
+const scope=()=>S.couple?(S.brush==="2"?[0,1]:S.brush==="1"?[1]:S.brush==="x"?[0,1]:[0]):[0];
+
+/* Toutes les coupures possibles pour les personnes choisies */
+function search(ps,lo,hi,test){
+ const all=i=>ps.every(p=>C.off[p][i]||C.L[p][i]),res=[];
+ const base={},had={},bud={};for(const p of ps){base[p]=count(p,C.L[p]);bud[p]=budget(p)}
+ for(let s=Math.max(1,C.y0-10);s<=C.y1;s++){if(all(s-1))continue;
+  let ok=true;const need={};for(const p of ps){need[p]=[];had[p]=false}
+  for(let e=s;e<Math.min(C.N-1,s+hi)&&ok;e++){
+   for(const p of ps){if(C.L[p][e])had[p]=true;else if(!C.off[p][e]){if(C.blk[e]||e<C.min||e<C.y0||e>C.y1){ok=false;break}need[p].push(e)}}
+   if(!ok)break;const n=e-s+1;
+   if(n<lo||all(e+1)||ps.every(p=>had[p])||ps.every(p=>!need[p].length))continue;
+   const c={s,e,n,need:Object.fromEntries(ps.map(p=>[p,need[p].slice()])),ps,hol:0};
+   for(let i=s;i<=e;i++)if(ps.some(p=>C.hol[p][i]&&S.p[p].days[dow(C.a+i)]))c.hol++;
+   if(test&&!test(c))continue;
+   c.cost={};let tot=0,fit=true;
+   for(const p of ps){const L=C.L[p].slice();for(const i of c.need[p])L[i]=1;const r=count(p,L);
+    if(r[0]>bud[p][0]&&r[0]>base[p][0]||r[1]>bud[p][1]&&r[1]>base[p][1]){fit=false;break}
+    c.cost[p]=r[0]+r[1]-base[p][0]-base[p][1];
+    if(had[p]){for(let i=s;i<=e;i++)L[i]=0;const z=count(p,L);tot+=r[0]+r[1]-z[0]-z[1]}else tot+=c.cost[p]}
+   if(!fit)continue;c.r=n*ps.length/tot;res.push(c)}}
+ return res.sort((x,y)=>y.r-x.r||y.n-x.n||x.s-y.s)}
+const LEN={pont:[3,6,"Ponts"],1:[7,12,"1 semaine"],2:[13,19,"2 semaines"],3:[20,26,"3 semaines"]};
+const needs=c=>c.ps.flatMap(p=>c.need[p]);
+const inSchool=c=>needs(c).every(i=>C.sch[i]);
+const midM=c=>mon(C.a+Math.floor((c.s+c.e)/2));
+
+let undo=null;
+const snap=()=>JSON.stringify([S.lv,S.blk]);
+function change(fn,label){const u=snap();fn();if(u===snap())return false;undo=u;build();render();save();if(label)toast(label,true);return true}
+function toast(t,u){const e=$("#toast");e.hidden=false;e.firstChild.textContent=t;e.lastChild.hidden=!u;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,6000)}
+$("#toast button").onclick=()=>{if(undo){[S.lv,S.blk]=JSON.parse(undo);undo=null;build();render();save()}$("#automsg").hidden=true;$("#toast").hidden=true};
+function put(c){for(const p of c.ps)for(const i of c.need[p])S.lv[p][iso(C.a+i)]=1}
+
+function auto(){
+ const ps=scope(),miss=[];let done=0;
+ const u=snap();
+ const far=c=>{let d=60;for(const p of ps)for(let i=0;i<C.N;i++)if(C.L[p][i])d=Math.min(d,i<c.s?c.s-i:i>c.e?i-c.e:0);return d};
+ const pick=(k,test)=>{const l=search(ps,LEN[k][0],LEN[k][1],test).filter(c=>k==="pont"||far(c)>=14);if(!l.length)return false;
+  l.forEach(c=>c.v=c.r+(k==="pont"?0:far(c)*.002));l.sort((x,y)=>y.v-x.v||x.s-y.s);put(l[0]);build();done++;return true};
+ const sc=S.sconly&&S.zone?inSchool:()=>true;
+ for(const k of[3,2,1]){let m=0;for(let j=0;j<S.cmp[k];j++)if(!pick(k,c=>sc(c)&&(k===1||S.when==="tout"||(S.when==="ete"?needs(c).every(i=>[6,7].includes(mon(C.a+i))):needs(c).every(i=>mon(C.a+i)>3&&mon(C.a+i)<10)))))m++;
+  if(m)miss.push(pl(m,"coupure")+" de "+pl(k,"semaine"))}
+ if(S.ponts)for(let g=0;g<30&&pick("pont",c=>c.hol>0);g++);
+ const m=$("#automsg");m.hidden=false;
+ const rest=ps.map(p=>{const r=left(p);return(ps.length>1?S.p[p].name+" : ":"")+pl(Math.max(0,r[0]+r[1]),"jour")}).join(", ");
+ m.textContent=(done?pl(done,"coupure")+(done>1?" ajoutées":" ajoutée")+" au calendrier.":"Rien à ajouter.")+(miss.length?" Impossible de placer "+miss.join(" et ")+" avec ces critères et ce solde.":"")+" Il reste "+rest+".";
+ if(done){undo=u;save();render();toast("Plan ajouté au calendrier",true)}
+}
+
+/* Affichage */
+function render(){bals();form();who();ideas();cal();plan()}
+function bals(){
+ $("#bals").innerHTML=C.ps.map(p=>{const P=S.p[p],r=left(p),two=P.cycle!=="civ";
+  const f=v=>`<b>${v}</b>`;
+  return `<div class="bal ${Math.min(r[0],r[1])<0?"over":""}"><span class="dot p${p}"></span><span>${S.couple?esc(P.name)+" : ":""}${two?f(r[0])+" avant juin, "+f(r[1])+" après":f(r[0])+(Math.abs(r[0])>1?" jours restants":" jour restant")+" sur "+(+P.b1||0)}${Math.min(r[0],r[1])<0?" (solde dépassé)":""}</span></div>`}).join("");
+ const w=C.ps.map(p=>{let n=0;for(let i=C.y0;i<=C.y1;i++)if(C.hol[p][i]&&S.p[p].days[dow(C.a+i)])n++;return n});
+ $("#intro").textContent=`En ${S.year}, ${pl(w[0],"jour férié")} ${w[0]>1?"tombent":"tombe"} un jour où vous travaillez. Posez vos congés autour, au plus juste.`;
+}
+const MODES={ouvres:["Jours ouvrés (25 par an)","ouvré"],ouvrables:["Jours ouvrables (30 par an, samedi compris)","ouvrable"],travailles:["Jours réellement travaillés (RTT, prorata)","travaillé"]};
+let formKey="";
+function form(){
+ $("#setsum").textContent=C.ps.map(p=>(S.couple?S.p[p].name+", ":"")+pl(S.p[p].days.filter(Boolean).length,"jour")+" par semaine").join(" ; ")+(S.zone?" ; zone "+S.zone:"");
+ const k=[S.couple,S.p[0].cycle,S.p[1].cycle].join();if(k===formKey)return;formKey=k;
+ const opt=(o,v)=>Object.entries(o).map(([a,b])=>`<option value="${a}" ${a==v?"selected":""}>${b}</option>`).join("");
+ $("#form").innerHTML=`<div class="two"><label class="f"><span>Année</span><select data-g="year">${YEARS.map(y=>`<option ${y===S.year?"selected":""}>${y}</option>`).join("")}</select></label>
+ <label class="f"><span>Vacances scolaires</span><select data-g="zone">${opt({"":"Sans enfants",A:"Zone A",B:"Zone B",C:"Zone C"},S.zone)}</select></label></div>
+ <label class="chk"><input type="checkbox" data-g="couple" ${S.couple?"checked":""}><span>Accorder mes congés avec une autre personne</span></label>`+
+ C.ps.map(p=>{const P=S.p[p];return `<div class="person" data-p="${p}">
+ ${S.couple?`<label class="f"><span><span class="dot p${p}" style="display:inline-block;margin-right:6px"></span>Prénom</span><input type="text" maxlength="24" data-k="name" value="${esc(P.name)}"></label>`:""}
+ <div class="f"><span class="lab">Jours travaillés</span><div class="days">${P.days.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${!!d}" aria-label="${JR[i]}">${JL[i]}</button>`).join("")}</div></div>
+ <label class="f"><span>L'employeur compte en</span><select data-k="mode">${opt(Object.fromEntries(Object.entries(MODES).map(([a,b])=>[a,b[0]])),P.mode)}</select></label>
+ <label class="f"><span>Mes congés sont à prendre</span><select data-k="cycle">${opt({civ:"de janvier à décembre",juin:"avant le 31 mai, puis nouveau solde en juin"},P.cycle)}</select></label>
+ <div class="two"><label class="f"><span>${P.cycle==="civ"?"Jours à poser":"Avant le 31 mai"}</span><input type="number" inputmode="numeric" min="0" max="99" step="1" data-k="b1" value="${P.b1}"></label>
+ ${P.cycle==="civ"?"":`<label class="f"><span>À partir de juin</span><input type="number" inputmode="numeric" min="0" max="99" step="1" data-k="b2" value="${P.b2}"></label>`}</div>
+ <label class="chk"><input type="checkbox" data-k="pent" ${P.pent?"checked":""}><span>Je travaille le lundi de Pentecôte</span></label>
+ <label class="chk"><input type="checkbox" data-k="als" ${P.als?"checked":""}><span>Alsace ou Moselle (deux jours fériés de plus)</span></label></div>`}).join("");
+}
+$("#form").addEventListener("input",e=>{const t=e.target,g=t.dataset.g,k=t.dataset.k;
+ if(g){S[g]=t.type==="checkbox"?+t.checked:g==="year"?+t.value:t.value;if(g==="couple")S.brush=S.couple?"2":"0";if(g==="zone"&&!S.zone&&S.per==="sco")S.per="";more=0}
+ else if(k){const P=S.p[t.closest(".person").dataset.p],was=P.mode;P[k]=t.type==="checkbox"?+t.checked:t.type==="number"?Math.max(0,Math.min(99,Math.floor(+t.value||0))):t.value;
+  if(k==="mode"){const sw=(b)=>{if(P[b]===25&&P.mode==="ouvrables")P[b]=30;else if(P[b]===30&&was==="ouvrables")P[b]=25};sw("b1");sw("b2");formKey=""}}
+ build();const id=k||g;render();save();
+ if(!document.contains(t)){const q=g?`[data-g=${g}]`:`.person[data-p="${t.closest(".person").dataset.p}"] [data-k=${k}]`;const n=$("#form "+q);if(n)n.focus()}});
+$("#form").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const P=S.p[b.closest(".person").dataset.p],i=+b.dataset.d;
+ if(P.days[i]&&P.days.filter(Boolean).length===1)return toast("Il faut au moins un jour travaillé.");
+ P.days[i]=P.days[i]?0:1;b.setAttribute("aria-pressed",!!P.days[i]);build();render();save()});
+$("#setup").open=!!S.setup;$("#setup").addEventListener("toggle",()=>{S.setup=+$("#setup").open;save()});
+
+const brushes=()=>S.couple?[["0",S.p[0].name,"p0"],["1",S.p[1].name,"p1"],["2","Ensemble","both"]]:[["0","Congés","p0"]];
+const chipB=(l)=>l.map(([v,n,d])=>`<button type="button" data-b="${v}" aria-pressed="${S.brush===v}">${d?`<span class="dot ${d}"></span>`:""}${esc(n)}</button>`).join("");
+function who(){
+ $("#who1").hidden=!S.couple;$("#who1").innerHTML=S.couple?`<span class="lab">Pour</span><div class="chips">${chipB(brushes())}</div>`:"";
+ $("#brush").innerHTML=chipB([...brushes(),["x","Jours impossibles"]]);$("#rgo").textContent=S.brush==="x"?"Bloquer":"Poser";
+ $("#steps").innerHTML=[3,2,1].map(k=>`<div class="step"><span>${k===1?"1 semaine":k+" semaines d'affilée"}</span><div><button type="button" data-s="${k}" data-v="-1" aria-label="Moins de coupures de ${k} semaine(s)">−</button><output>${S.cmp[k]}</output><button type="button" data-s="${k}" data-v="1" aria-label="Plus de coupures de ${k} semaine(s)">+</button></div></div>`).join("");
+ $("#when").value=S.when;$("#ponts").checked=!!S.ponts;$("#sconly").checked=!!S.sconly;$("#scl").hidden=!S.zone;
+ for(const r of["#r1","#r2"]){$(r).min=S.year+"-01-01";$(r).max=S.year+"-12-31"}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b){const par=b.closest("#brush")?"#brush":"#who1";S.brush=b.dataset.b;more=0;render();save();const n=$(par+` [data-b="${S.brush}"]`);n&&n.focus({preventScroll:true})}});
+$("#steps").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const k=b.dataset.s,v=b.dataset.v;S.cmp[k]=Math.max(0,Math.min(k==1?6:3,S.cmp[k]+ +v));who();save();$(`#steps [data-s="${k}"][data-v="${v}"]`).focus({preventScroll:true})};
+$("#when").onchange=e=>{S.when=e.target.value;save()};$("#ponts").onchange=e=>{S.ponts=+e.target.checked;save()};$("#sconly").onchange=e=>{S.sconly=+e.target.checked;save()};
+$("#auto").onclick=auto;
+
+let shown=[];
+function span(a,b){a+=C.a;b+=C.a;return a===b?short(a):short(a)+" au "+short(b)}
+function ideas(){
+ $("#lens").innerHTML=Object.entries(LEN).sort((a,b)=>(a[0]==="pont"?0:+a[0])-(b[0]==="pont"?0:+b[0])).map(([k,v])=>`<button type="button" data-l="${k}" aria-pressed="${S.len===k}">${v[2]}</button>`).join("");
+ $("#per").innerHTML=`<option value="">Toute l'année</option>${S.zone?`<option value="sco">Vacances scolaires, zone ${S.zone}</option>`:""}${MO.map((m,i)=>`<option value="${i}">${m[0].toUpperCase()+m.slice(1)}</option>`).join("")}`;$("#per").value=S.per;
+ const ps=scope(),[lo,hi]=LEN[S.len];
+ const l=search(ps,lo,hi,c=>(S.len!=="pont"||c.hol>0)&&(S.per===""||(S.per==="sco"?inSchool(c):midM(c)===+S.per)));
+ shown=[];for(const c of l){if(shown.length>=60)break;if(!shown.some(o=>Math.min(o.e,c.e)-Math.max(o.s,c.s)+1>Math.min(o.n,c.n)/2))shown.push(c)}
+ const vis=shown.slice(0,5+more);
+ $("#sugs").innerHTML=(vis.map((c,j)=>{
+  const st=[];for(let i=c.s;i<=c.e;i++){const w=c.ps.filter(p=>!C.off[p][i]);st.push(`<i class="${w.length?"a "+(w.length>1?"both":"p"+w[0]):C.ps.some(p=>C.hol[p][i])?"h":""}">${c.n<=17||dow(C.a+i)===0?JL[dow(C.a+i)]:"&nbsp;"}</i>`)}
+  const cost=c.ps.length>1?c.ps.map(p=>esc(S.p[p].name)+" "+c.cost[p]).join(", "):pl(c.cost[c.ps[0]],"jour posé");
+  return `<article class="sug"><strong>${c.n} jours libres${c.ps.length>1?" ensemble":""}</strong><div class="d">${span(c.s,c.e)}</div><div class="strip" aria-hidden="true">${st.join("")}</div><div class="l"><span>${c.ps.length>1?"Jours à poser : ":""}<b>${cost}</b></span><button class="btn small" data-add="${j}" aria-label="Poser : ${span(c.s,c.e)}">Poser</button></div></article>`}).join("")||
+  `<p class="msg">${C.ps.some(p=>scope().includes(p)&&left(p)[0]+left(p)[1]<=0)?"Le solde est épuisé. Retirez une coupure ou augmentez le nombre de jours pour voir d'autres dates.":"Rien d'autre à proposer : les bonnes dates sont déjà posées, passées ou trop chères pour votre solde. Essayez une autre durée ou une autre période."}</p>`)+
+  (shown.length>vis.length?`<button class="btn small" id="more" style="width:100%;margin-top:6px">Voir d'autres dates</button>`:"");
+}
+$("#lens").onclick=e=>{const b=e.target.closest("[data-l]");if(b){S.len=b.dataset.l;more=0;ideas();save();$(`[data-l="${S.len}"]`).focus({preventScroll:true})}};
+$("#per").onchange=e=>{S.per=e.target.value;more=0;ideas();save()};
+$("#sugs").onclick=e=>{if(e.target.id==="more"){more+=8;ideas();return}const b=e.target.closest("[data-add]");if(!b)return;const c=shown[b.dataset.add];const t=span(c.s,c.e);change(()=>put(c),"Posé : "+t)};
+
+let focusDay=null;
+function cal(){
+ $("#calh").textContent="Calendrier "+S.year;const duo=S.couple;$("#months").className="months"+(duo?" duo":"");
+ const n0=C.y0,cur=focusDay!==null&&focusDay>=C.y0&&focusDay<=C.y1?focusDay:Math.max(C.y0,Math.min(C.y1,C.min-1));let h="";
+ for(let m=0;m<12;m++){const f=num(S.year,m+1,1)-C.a,l=num(m===11?S.year+1:S.year,m===11?1:m+2,1)-C.a-1;
+  h+=`<div class="month"><h3>${MO[m][0].toUpperCase()+MO[m].slice(1)}</h3><div class="g">${[...JL].map(x=>`<span aria-hidden="true">${x}</span>`).join("")}`;
+  for(let i=f;i<=l;i++){const lv=C.ps.filter(p=>C.L[p][i]),hol=C.ps.some(p=>C.hol[p][i]),off=C.ps.every(p=>C.off[p][i]);
+   const cl=["day"];if(!duo&&lv.length)cl.push("lv");else if(hol)cl.push("hol");else if(off)cl.push("off");else if(C.blk[i])cl.push("blk");if(C.sch[i])cl.push("sc");if(i<C.min-1)cl.push("past");
+   const t=long(C.a+i)+(C.hn[i]?", "+C.hn[i]:"")+(lv.length?", congé"+(duo?" "+lv.map(p=>S.p[p].name).join(" et "):""):"")+(C.blk[i]?", impossible":"")+(C.sch[i]?", vacances scolaires":"");
+   h+=`<button type="button" class="${cl.join(" ")}" data-i="${i}" tabindex="${i===cur?0:-1}" ${i===f?`style="grid-column:${dow(C.a+i)+1}"`:""} title="${esc(t)}" aria-label="${esc(t)}">${dt(C.a+i).getUTCDate()}${duo?`<u>${C.ps.map(p=>`<b class="${C.L[p][i]?"y"+p:C.off[p][i]?"o":""}"></b>`).join("")}</u>`:""}</button>`}
+  h+="</div></div>"}
+ $("#months").innerHTML=h;
+ const k=(s,t)=>`<span><i style="background:${s}"></i>${t}</span>`;
+ $("#legend").innerHTML=(duo?k("var(--p0)",esc(S.p[0].name)+" en congé")+k("var(--p1)",esc(S.p[1].name)+" en congé")+k("var(--off)","libres tous les deux"):k("var(--p0)","congé posé")+k("var(--off)","non travaillé"))+k("var(--hol)","férié")+(S.zone?k("linear-gradient(#fff 70%,var(--school) 70%)","vacances scolaires"):"")+(Object.keys(S.blk).length?k("repeating-linear-gradient(135deg,#f3f7f8 0 4px,#9fb4bc 4px 6px)","impossible"):"");
+}
+function setDay(i,on){const k=iso(C.a+i);
+ if(S.brush==="x"){if(on){if(C.ps.every(p=>C.off[p][i]))return;S.blk[k]=1}else delete S.blk[k];return}
+ for(const p of scope()){if(C.off[p][i])continue;if(on){S.lv[p][k]=1;delete S.blk[k]}else delete S.lv[p][k]}}
+const isOn=i=>S.brush==="x"?!!C.blk[i]:scope().filter(p=>!C.off[p][i]).every(p=>C.L[p][i]);
+const free=i=>(S.brush==="x"?C.ps:scope()).every(p=>C.off[p][i]);
+let drag=null,skip=0;
+const M=$("#months");
+M.addEventListener("pointerdown",e=>{const b=e.target.closest(".day");if(!b||e.pointerType!=="mouse"||e.button)return;e.preventDefault();const i=+b.dataset.i;skip=1;focusDay=i;drag={from:i,on:free(i)?true:!isOn(i),u:snap(),base:snap(),moved:0};dragTo(i)});
+function dragTo(i){drag.last=i;[S.lv,S.blk]=JSON.parse(drag.base);if(i!==drag.from)drag.moved=1;for(let d=Math.min(i,drag.from);d<=Math.max(i,drag.from);d++)setDay(d,drag.on);build();bals();cal()}
+M.addEventListener("pointerover",e=>{if(!drag)return;const b=e.target.closest(".day");if(b&&+b.dataset.i!==drag.last)dragTo(+b.dataset.i)});
+addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.u===snap()){if(!d.moved&&free(d.from))toast(cap(long(C.a+d.from))+" est déjà un jour libre.")}else{undo=d.u;save();render();if(d.moved)toast(d.on?(S.brush==="x"?"Période bloquée":"Période posée"):"Période retirée",true)}setTimeout(()=>skip=0,0)});
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+M.addEventListener("click",e=>{if(skip)return;const b=e.target.closest(".day");if(!b)return;const i=+b.dataset.i;focusDay=i;if(free(i)){toast(cap(long(C.a+i))+" est déjà un jour libre.");return}
+ const kb=document.activeElement===b;change(()=>setDay(i,!isOn(i)));if(kb)M.querySelector(`[data-i="${i}"]`).focus({preventScroll:true})});
+M.addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],b=e.target.closest(".day");if(!d||!b)return;e.preventDefault();const i=Math.max(C.y0,Math.min(C.y1,+b.dataset.i+d));b.tabIndex=-1;const n=M.querySelector(`[data-i="${i}"]`);n.tabIndex=0;focusDay=i;n.focus()});
+$("#r1").onchange=()=>{if($("#r1").value&&(!$("#r2").value||$("#r2").value<$("#r1").value))$("#r2").value=$("#r1").value};
+$("#rgo").onclick=()=>{const a=$("#r1").value,b=$("#r2").value;if(!a||!b)return toast("Choisissez une date de début et une date de fin.");
+ const x=par(a)-C.a,y=par(b)-C.a;if(y<x)return toast("La date de fin est avant la date de début.");if(x<C.y0||y>C.y1)return toast("Choisissez des dates en "+S.year+".");
+ if(!change(()=>{for(let i=x;i<=y;i++)setDay(i,true)},S.brush==="x"?"Période bloquée":"Période posée"))toast("Rien à ajouter : ces jours sont déjà libres ou déjà posés.")};
+
+/* Coupures posées, par personne */
+function runs(p){const r=[];let s=-1,has=[];for(let i=0;i<C.N;i++){const o=C.off[p][i]||C.L[p][i];if(o){if(s<0){s=i;has=[]}if(C.L[p][i])has.push(i)}if((!o||i===C.N-1)&&s>=0){if(has.length){const e=o?i:i-1,c=count(p,C.L[p],s,e);r.push({p,s,e,n:e-s+1,a:has[0],b:has[has.length-1],c:c[0]+c[1],has})}s=-1}}return r}
+let trips=[];
+function plan(){
+ const all=C.ps.map(runs);trips=[];
+ for(const r of all.flat()){const o=trips.find(t=>t.s===r.s&&t.e===r.e);if(o)o.r.push(r);else trips.push({s:r.s,e:r.e,n:r.n,r:[r]})}
+ trips.sort((a,b)=>a.s-b.s||a.e-b.e);
+ const any=trips.length>0;
+ let sum="";
+ if(any){sum=C.ps.map(p=>(S.couple?S.p[p].name+" : ":"")+pl(all[p].reduce((a,r)=>a+r.n,0),"jour")+" libres en "+pl(all[p].length,"coupure")+", pour "+pl(all[p].reduce((a,r)=>a+r.c,0),"jour")+" de congé").join(". ")+".";
+  for(const p of C.ps){if(!all[p].length)continue;const f=num(S.year,5,1)-C.a,l=num(S.year,10,31)-C.a;let best=0;
+   for(const r of all[p]){let n=0;for(let i=Math.max(r.a,f);i<=Math.min(r.e,l);i++){const rest=!S.p[p].days[6]?6:S.p[p].days.indexOf(0);if(dow(C.a+i)!==rest)n++}best=Math.max(best,n)}
+   if(best<12)sum+=` ${S.couple?S.p[p].name+", pensez-y":"Pensez-y"} : la loi prévoit une coupure d'au moins deux semaines d'affilée entre mai et octobre.`}}
+ $("#plansum").textContent=any?sum:"Rien de posé pour l'instant. Choisissez une date dans les idées, ou touchez le calendrier.";
+ $("#trips").innerHTML=trips.map((t,j)=>{
+  const who=S.couple?(t.r.length>1?"Ensemble":esc(S.p[t.r[0].p].name)):"";let tog="";
+  if(S.couple&&t.r.length===1){let n=0;const p=1-t.r[0].p;for(let i=t.s;i<=t.e;i++)if(C.off[p][i]||C.L[p][i])n++;tog=` ${cap(pl(n,"jour"))} en commun.`}
+  return `<div class="trip"><div class="n"><b>${t.n}</b>jours</div><div><div>${S.couple?`<span class="dot ${t.r.length>1?"both":"p"+t.r[0].p}" style="display:inline-block;margin-right:6px"></span><b>${who}</b>, `:""}<b>${span(t.s,t.e)}</b></div>${t.r.map(r=>`<p>${t.r.length>1?esc(S.p[r.p].name)+" : à":"À"} poser ${r.a===r.b?"le "+short(C.a+r.a):"du "+span(r.a,r.b)}, ${pl(r.c,"jour "+MODES[S.p[r.p].mode][1])}.${tog}</p>`).join("")}</div><button class="btn small" data-rm="${j}" aria-label="Retirer ${span(t.s,t.e)}">Retirer</button></div>`}).join("");
+ $("#acts").innerHTML=any?C.ps.filter(p=>all[p].length).map(p=>`<button class="btn main" data-req="${p}">Copier la demande${S.couple?" de "+esc(S.p[p].name):""}</button>`).join("")+`<button class="btn" id="ics">Ajouter à mon agenda</button><button class="btn" id="prt">Imprimer</button><button class="btn" id="clr">Tout retirer</button>`:"";
+ $("#req").hidden=true;
+}
+$("#trips").onclick=e=>{const b=e.target.closest("[data-rm]");if(!b)return;const t=trips[b.dataset.rm];change(()=>{for(const r of t.r)for(const i of r.has)delete S.lv[r.p][iso(C.a+i)]},"Retiré : "+span(t.s,t.e))};
+function request(p){const u="jour "+MODES[S.p[p].mode][1],r=runs(p);
+ return `Bonjour,\n\nJe souhaite poser les congés suivants en ${S.year} :\n\n`+r.map(x=>`- ${x.a===x.b?"le "+long(C.a+x.a):"du "+long(C.a+x.a)+" au "+long(C.a+x.b)+" inclus"}, soit ${pl(x.c,u)} (reprise le ${long(C.a+x.e+1)}${yr(C.a+x.e+1)!==S.year?" "+yr(C.a+x.e+1):""})`).join("\n")+`\n\nTotal : ${pl(r.reduce((a,x)=>a+x.c,0),u)}.\n\nCes dates vous conviennent-elles ? Si l'une d'elles pose problème pour l'organisation de l'équipe, je peux regarder une autre période.\n\nMerci d'avance,`}
+$("#acts").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.req){const t=$("#req");t.value=request(+b.dataset.req);t.hidden=false;let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.focus();t.select();try{ok=document.execCommand("copy")}catch(y){}}toast(ok?"Demande copiée, prête à coller dans un message.":"Copiez le texte affiché ci-dessous.")}
+ else if(b.id==="ics"){const f=n=>iso(C.a+n).replace(/-/g,""),st=new Date().toISOString().replace(/[-:]|\.\d+/g,"");
+  const tx=s=>s.replace(/[\\;,]/g,"\\$&");
+  const body=trips.map(t=>["BEGIN:VEVENT",`UID:pont-${f(t.s)}-${f(t.e)}-${t.r.map(r=>r.p).join("")}@faire-le-pont`,"DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+f(t.s),"DTEND;VALUE=DATE:"+f(t.e+1),"SUMMARY:"+tx("Congés"+(S.couple?" "+t.r.map(r=>S.p[r.p].name).join(" et "):"")),"TRANSP:OPAQUE","END:VEVENT"].join("\r\n")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Faire le pont//FR\r\n"+body+"\r\nEND:VCALENDAR\r\n"],{type:"text/calendar"})),a=document.createElement("a");a.href=url;a.download=`conges-${S.year}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);toast("Fichier d'agenda créé : ouvrez-le pour l'importer.")}
+ else if(b.id==="prt")print();
+ else if(b.id==="clr")change(()=>{for(const p of C.ps)for(const k in S.lv[p])if(k.startsWith(S.year+"-"))delete S.lv[p][k]},"Congés "+S.year+" retirés")};
+build();render();
+</script>
+</body>
+</html>
