@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combien de planches ?</title>
+<meta name="description" content="Plan de coupe pour bricoleurs : combien de panneaux ou de barres acheter, et où couper.">
+<style>
+:root{--fond:#dfe5df;--feuille:#f5f8f4;--encre:#17261f;--doux:#50635a;--trait:#b4c1b8;--ruban:#ffce1f;--rouge:#c62a14;--vert:#1f6b4a;
+--cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Liberation Sans Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1b62c4;outline-offset:1px}
+header{background:var(--ruban);padding:12px 20px 34px;position:relative;border-bottom:2px solid var(--encre)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;pointer-events:none;
+background:repeating-linear-gradient(90deg,var(--encre) 0 2px,transparent 2px 100px) 0 0/100% 100%,
+repeating-linear-gradient(90deg,var(--encre) 0 1px,transparent 1px 50px) 0 100%/100% 15px no-repeat,
+repeating-linear-gradient(90deg,var(--encre) 0 1px,transparent 1px 10px) 0 100%/100% 9px no-repeat}
+.hin{max-width:1360px;margin:auto}
+header a{color:inherit;font-size:14px;text-underline-offset:3px}
+h1{font-family:var(--cond);font-size:clamp(32px,5vw,50px);line-height:1;margin:8px 0 6px;font-weight:800}
+header p{margin:0;max-width:60ch}
+main{max-width:1360px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start}
+h2{font-family:var(--cond);font-size:23px;line-height:1.1;margin:0}
+.proj{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.proj input{flex:1 1 160px;min-width:0}.proj select{flex:1 1 100%;order:-1}
+input,select,textarea{background:#fff;border:1px solid #87988e;border-radius:4px;padding:8px;min-height:42px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--vert)}
+.b{background:transparent;border:1px solid #6c7f74;border-radius:4px;padding:8px 12px;min-height:42px}
+.b:hover{background:#fff}
+.b.f{background:var(--encre);color:#fff;border-color:var(--encre)}
+.b.f:hover{background:#2c4539}
+.seg{display:flex;border:2px solid var(--encre);border-radius:5px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:9px 8px;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--encre);color:#fff}
+section{margin-top:24px}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.regl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.regl label,.regl div>span{font-size:14px;display:block;color:var(--doux)}
+.regl .seg{border-width:1px}
+.g{display:grid;gap:6px;align-items:center}
+.g>*{min-width:0}
+.g input:not([type=checkbox]){padding:8px 6px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pp{grid-template-columns:26px 50px 1fr 1fr 1.5fr 34px 34px}
+.pb{grid-template-columns:26px 56px 1fr 1.8fr 34px}
+.sp{grid-template-columns:1fr 1fr 1fr 34px}
+.sb{grid-template-columns:1fr 1fr 34px}
+.lab{font-size:13px;color:var(--doux);margin:0 0 4px}
+.lig{padding:4px 0}
+.lig.err input.bad{border:2px solid var(--rouge);background:#fff1ee}
+.code{font-family:var(--cond);font-weight:800;text-align:center;border-radius:3px;line-height:28px;height:28px;border:1px solid #0003}
+.x,.rot{border:0;background:transparent;min-height:42px;padding:0;font-size:20px;color:var(--doux);border-radius:4px}
+.x:hover{color:var(--rouge)}
+.rot[aria-pressed=true]{color:var(--vert);font-weight:700}
+.rot[aria-pressed=false]{opacity:.75}
+.rot svg{display:block;margin:auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.note{font-size:14px;color:var(--doux);margin:6px 0 0}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.puce{display:inline-flex;border:1px dashed #6c7f74;border-radius:4px;overflow:hidden}
+.puce button{border:0;background:transparent;min-height:38px;padding:4px 10px;font-size:14px}
+.puce button:hover{background:#fff}
+.res{background:var(--feuille);border-radius:6px;padding:22px;min-width:0;scroll-margin-top:12px}
+.verdict{font-family:var(--cond);font-size:clamp(28px,4vw,42px);line-height:1.08;font-weight:800;margin:0;text-wrap:balance}
+.sous{margin:8px 0 0;max-width:68ch}
+.alerte{border:2px solid var(--rouge);border-radius:4px;padding:10px 12px;margin:14px 0 0;background:#fff1ee}
+.pl{margin-top:28px;break-inside:avoid}
+.pl h3{margin:0 0 6px;font-size:17px}
+.pl .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.faits{display:flex;gap:8px;align-items:center;font-size:14px;flex-wrap:wrap}
+.faits label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.pl.fini svg.plan{opacity:.4}
+svg.plan{display:block;max-width:100%;height:auto;margin-top:4px;font-family:var(--cond)}
+details{margin-top:8px}
+summary{cursor:pointer;padding:6px 0}
+ol.et{margin:4px 0 0;padding-left:30px}
+ol.et li{padding:3px 0}
+ol.et li::marker{color:var(--rouge);font-weight:700}
+.ch{margin-top:28px;border-top:1px solid var(--trait);padding-top:16px}
+.ch ul{padding-left:20px;margin:6px 0}
+#barre{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:5px;padding:10px 16px;display:flex;gap:14px;align-items:center;max-width:92vw;z-index:9}
+#toast button{background:none;border:0;color:var(--ruban);text-decoration:underline;min-height:32px;white-space:nowrap}
+dialog{border:2px solid var(--encre);border-radius:6px;padding:20px;width:min(520px,94vw);background:var(--feuille);color:inherit}
+dialog::backdrop{background:#17261f99}
+dialog textarea{min-height:170px;margin:10px 0;font-variant-numeric:tabular-nums}
+.impr{display:none}
+@media(max-width:900px){
+main{grid-template-columns:minmax(0,1fr);padding:16px 14px 90px;gap:22px}
+.res{padding:18px 14px;margin:0 -14px;border-radius:0}
+#barre{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--encre);color:#fff;border:0;padding:12px 16px;justify-content:space-between;gap:12px;z-index:5;text-align:left;min-height:52px}
+#toast{bottom:66px;width:max-content}
+input,select,textarea{font-size:16px}
+.proj input{flex-basis:90px}.proj .b{padding:8px 10px}
+.pp{grid-template-columns:24px 38px 1fr 1fr 1.15fr 28px 26px;gap:5px}
+.pp input:not([type=checkbox]){padding:8px 4px}
+}
+@media print{
+@page{margin:12mm}
+body{background:#fff}
+svg.plan{opacity:1!important}
+header,.saisie,#barre,#toast,.noprint{display:none!important}
+main{display:block;padding:0}.res{padding:0;margin:0;background:#fff}
+.impr{display:block}.impr table{border-collapse:collapse;margin:10px 0}.impr td,.impr th{border:1px solid #999;padding:3px 9px;text-align:left}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="hin"><a href="../../index.html">← Galerie</a>
+<h1>Combien de planches ?</h1>
+<p>Notez les pièces qu’il vous faut : voici quoi acheter, et où couper.</p></div></header>
+<main>
+<div class="saisie">
+  <div class="proj">
+    <input id="nom" aria-label="Nom du projet" maxlength="60">
+    <select id="choix" aria-label="Ouvrir un autre projet"></select>
+    <button class="b" id="nouveau">Nouveau</button>
+    <button class="b" id="suppr">Supprimer</button>
+  </div>
+  <div class="seg" role="group" aria-label="Matière à couper" id="modes">
+    <button data-m="p">Panneaux</button><button data-m="b">Barres et tasseaux</button>
+  </div>
+  <div class="regl">
+    <div><span>Dimensions en</span><div class="seg" id="unites" role="group" aria-label="Unité"><button data-u="mm">mm</button><button data-u="cm">cm</button></div></div>
+    <label>Lame de scie, en mm<input id="lame" class="num" inputmode="decimal"></label>
+  </div>
+  <section><div class="tete"><h2>Pièces à obtenir</h2><button class="b" id="coller">Coller une liste</button></div>
+    <div id="pieces"></div>
+    <div class="acts"><button class="b f" id="addP">Ajouter une pièce</button></div>
+    <p class="note" id="noteRot">↻ actif : la pièce peut être tournée dans le panneau. Désactivez-le pour respecter le sens du fil du bois.</p>
+  </section>
+  <section><h2 style="margin-bottom:8px">En magasin</h2><div id="achat"></div>
+    <div class="acts"><button class="b" id="addA">Ajouter un format</button></div>
+    <div class="puces" id="formats"></div>
+  </section>
+  <section><h2 style="margin-bottom:8px">Déjà chez vous</h2><div id="maison"></div>
+    <div class="acts"><button class="b" id="addM">Ajouter une chute</button></div>
+    <div id="reserve"></div>
+  </section>
+</div>
+<div class="res" id="res" aria-live="off"></div>
+</main>
+<button id="barre"><b id="bt"></b><span>Voir le plan ↓</span></button>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Coller une liste de pièces</h2>
+<p class="note" id="dex"></p><textarea id="dtx" aria-label="Liste de pièces"></textarea><p class="note" id="derr" role="alert"></p>
+<div class="acts"><button class="b f" id="dok">Ajouter ces pièces</button><button class="b" id="dno">Annuler</button></div></dialog>
+<script>
+"use strict";
+/* ===== Moteur : tout en dixièmes de millimètre (entiers) ===== */
+const Moteur=(()=>{
+  function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const cl=c=>c.slice();
+  // -- 1D : remplit une barre au mieux (somme de sous-ensemble), en imposant une pièce
+  function barre(S,P,c,k,R,force){
+    const cap=S.l+k,used=P.map(()=>0);let base=0;
+    if(force>=0){if(P[force].l>S.l)return null;used[force]=1;base=P[force].l+k}
+    const C=cap-base,from=new Int16Array(C+1).fill(-1),cnt=new Int32Array(C+1);from[0]=-2;
+    const ord=P.map((_,i)=>i).filter(i=>c[i]-used[i]>0);
+    if(R()<.5)ord.sort((a,b)=>P[b].l-P[a].l);else for(let i=ord.length-1;i>0;i--){const j=R()*(i+1)|0;[ord[i],ord[j]]=[ord[j],ord[i]]}
+    let best=0;
+    for(const i of ord){const w=P[i].l+k,m=c[i]-used[i];cnt.fill(0);
+      for(let x=w;x<=C;x++)if(from[x]===-1&&from[x-w]!==-1&&cnt[x-w]<m){from[x]=i;cnt[x]=cnt[x-w]+1;if(x>best)best=x}
+      if(best===C)break}
+    let x=best;while(x>0){const i=from[x];used[i]++;x-=P[i].l+k}
+    return used.some(v=>v)?{used}:null;
+  }
+  // -- 2D : placement guillotine (chaque trait traverse tout le morceau)
+  function panneau(S,P,c,k,o,R){
+    const root={x:0,y:0,w:S.l,h:S.w},free=[root],used=P.map(()=>0);
+    for(const i of o.ord){
+      const p=P[i];
+      for(let n=c[i];n>0;n--){
+        let b=null,bs=1/0,br=false;
+        for(const f of free)for(let r=0;r<(p.rot&&p.l!==p.w?2:1);r++){
+          const w=r?p.w:p.l,h=r?p.l:p.w;if(w>f.w||h>f.h)continue;
+          const a=f.w-w,d=f.h-h;
+          let s=o.fit===0?f.w*f.h:o.fit===1?Math.min(a,d):o.fit===2?Math.max(a,d):Math.min(a,d)*1e4+f.w*f.h/1e4;
+          s*=1+o.bruit*R();if(s<bs){bs=s;b=f;br=!!r}
+        }
+        if(!b)break;
+        const w=br?p.w:p.l,h=br?p.l:p.w,a=b.w-w,d=b.h-h;
+        let v; // v : premier trait vertical
+        switch(o.split){case 0:v=a>d;break;case 1:v=a<=d;break;case 2:v=true;break;case 3:v=false;break;case 4:v=a*b.h>d*b.w;break;default:v=R()<.5}
+        b.p=i;b.r=br;b.pw=w;b.ph=h;b.v=v;free.splice(free.indexOf(b),1);
+        if(a>k){b.d={x:b.x+w+k,y:b.y,w:a-k,h:v?b.h:h};free.push(b.d)}
+        if(d>k){b.b={x:b.x,y:b.y+h+k,w:v?w:b.w,h:d-k};free.push(b.b)}
+        used[i]++;
+      }
+    }
+    return used.some(v=>v)?{used,root}:null;
+  }
+  const ordre=(P,key,R,br)=>{const v=P.map(p=>[p.l*p.w,Math.max(p.l,p.w),Math.min(p.l,p.w),p.l+p.w,p.l,p.w][key]*(1+br*(R()-.5)));return P.map((_,i)=>i).sort((a,b)=>v[b]-v[a])};
+  const opt=(P,R)=>({ord:ordre(P,R()*6|0,R,R()<.4?0:R()*1.2),fit:R()*4|0,split:R()*6|0,bruit:R()<.6?0:.4});
+  function remplir(mode,S,P,c,k,R,force,o){return mode==="b"?barre(S,P,c,k,R,force):panneau(S,P,c,k,o,R)}
+  const aire=(m,p)=>m==="b"?p.l:p.l*p.w;
+  function chutes(m,S,P,b,k){
+    if(m==="b"){let u=0;b.used.forEach((n,i)=>u+=n*(P[i].l+k));const r=S.l-u;return r>0?[{l:r,w:0}]:[]}
+    const out=[];(function v(n){if(!n)return;if(n.p===undefined)out.push({l:n.w,w:n.h,x:n.x,y:n.y});else{v(n.d);v(n.b)}})(b.root);return out}
+  function nbTraits(m,S,P,b,k){
+    if(m==="b"){const n=b.used.reduce((a,v)=>a+v,0);return chutesB(S,P,b,k)?n:n-1}
+    let t=0;(function v(n){if(!n||n.p===undefined)return;if(n.pw<n.w)t++;if(n.ph<n.h)t++;v(n.d);v(n.b)})(b.root);return t}
+  // reste-t-il quelque chose après la dernière pièce ?
+  function chutesB(S,P,b,k){let u=-k;b.used.forEach((n,i)=>u+=n*(P[i].l+k));return S.l-u>0}
+  function essai(m,P,St,k,R){
+    const c=P.map(p=>p.q),dispo=St.map(s=>s.q),bins=[];let reste=c.reduce((a,b)=>a+b,0);
+    const sauteMaison=R()<.12,bruit=R()<.4?0:R()*.5,melange=R()<.5;
+    let base=opt(P,R);const plusGrand=R()<.75;
+    while(reste>0){
+      let best=null,bs=1/0,force=-1;
+      if(m==="b"){const l=P.map((_,i)=>i).filter(i=>c[i]>0);l.sort((a,b)=>P[b].l-P[a].l);force=plusGrand?l[0]:l[R()*l.length|0]}
+      if(melange)base=opt(P,R);
+      for(let pass=0;pass<2&&!best;pass++)for(let j=0;j<St.length;j++){
+        const S=St[j];if(dispo[j]<=0||(pass===0&&S.home&&sauteMaison))continue;
+        let r=remplir(m,S,P,c,k,R,force,base);
+        if(!r&&m==="b"&&S.home)r=remplir(m,S,P,c,k,R,-1,base);
+        if(!r)continue;
+        let u=0;r.used.forEach((n,i)=>u+=n*aire(m,P[i]));
+        const s=S.home?-u/aire(m,S)*(1+bruit*R()):S.cout/u*(1+bruit*R());
+        if(s<bs){bs=s;best={s:j,used:r.used,root:r.root}}
+      }
+      if(!best)break;
+      do{bins.push(best);dispo[best.s]--;best.used.forEach((n,i)=>{c[i]-=n;reste-=n})}
+      while(reste>0&&dispo[best.s]>0&&best.used.every((n,i)=>n<=c[i]));
+    }
+    return{bins,manque:c};
+  }
+  function note(m,P,St,k,s){
+    let cout=0,gr=0,tr=0,mq=0;
+    s.manque.forEach((n,i)=>mq+=n*aire(m,P[i]));
+    for(const b of s.bins){const S=St[b.s],A=aire(m,S);cout+=S.home?0:S.cout;tr+=nbTraits(m,S,P,b,k);
+      for(const f of chutes(m,S,P,b,k))gr+=(aire(m,f)/A)**2}
+    return[mq,cout,tr*.03-gr+s.bins.length*.05]}
+  const mieux=(a,b)=>{for(let i=0;i<3;i++){const e=1e-7*Math.max(1,Math.abs(b[i]));if(a[i]<b[i]-e)return true;if(a[i]>b[i]+e)return false}return false};
+  function reduire(m,P,St,k,s,R){ // remplace un format acheté par un moins cher si tout y tient
+    for(let i=0;i<s.bins.length;i++){const b=s.bins[i];if(St[b.s].home)continue;
+      St.map((S,j)=>j).filter(j=>!St[j].home&&St[j].cout<St[b.s].cout).sort((x,y)=>St[x].cout-St[y].cout).some(j=>{
+        for(let t=0;t<(m==="b"?1:24);t++){
+          if(m==="b"){let u=-k;b.used.forEach((n,x)=>u+=n*(P[x].l+k));if(u<=St[j].l){s.bins[i]={s:j,used:b.used};return true}}
+          else{const r=panneau(St[j],P,b.used,k,opt(P,R),R);if(r&&r.used.every((n,x)=>n===b.used[x])){s.bins[i]={s:j,...r};return true}}
+        }return false})}
+  }
+  function prouve(m,P,St,k,s,cout){ // plancher théorique : jamais annoncé si non démontré
+    if(s.manque.some(n=>n))return false;if(cout===0)return true;
+    const g=x=>m==="b"?x.l+k:(x.l+k)*(x.w+k);
+    let besoin=0;P.forEach(p=>besoin+=p.q*g(p));
+    let chezMoi=0;St.forEach(S=>{if(S.home)chezMoi+=S.q*g(S)});
+    const A=St.filter(S=>!S.home);if(besoin-chezMoi>0&&cout<=Math.min(...A.map(S=>S.cout))+1e-9)return true;
+    if(besoin-chezMoi<=0)return false;
+    if(A.length===1){let n=Math.ceil((besoin-chezMoi)/g(A[0])-1e-12);
+      if(m==="b"&&!chezMoi){ // pièces de plus d'une demi-barre : une par barre
+        const C=A[0].l+k;for(const t of [0,...P.map(p=>p.l+k)].filter(t=>t<=C/2)){let n1=0,n2=0,s2=0,s3=0;
+          for(const p of P){const w=p.l+k;if(w>C-t)n1+=p.q;else if(w>C/2){n2+=p.q;s2+=p.q*w}else if(w>=t)s3+=p.q*w}
+          n=Math.max(n,n1+n2+Math.max(0,Math.ceil((s3-(n2*C-s2))/C-1e-12)))}}
+      return cout<=n*A[0].cout+1e-9}
+    // existe-t-il un assortiment moins cher dont la surface suffirait ? sinon, c'est démontré
+    if(A.length>5)return false;let tours=0;
+    const moins=(i,b,c)=>{if(b<=1e-9)return true;if(i>=A.length)return false;if(++tours>2e5)return true;
+      for(let n=0;c+n*A[i].cout<cout-1e-9;n++){if(moins(i+1,b-n*g(A[i]),c+n*A[i].cout))return true;if(b-n*g(A[i])<=0)break}return false};
+    return !moins(0,besoin-chezMoi,0)}
+  // recherche par tranches ; fini(solution)
+  function chercher(m,P,St,k,duree,fini){
+    // tout en mm entiers si possible : bien plus rapide
+    let e=1;if([k,...P.flatMap(p=>[p.l,p.w]),...St.flatMap(p=>[p.l,p.w])].every(v=>v%10===0))e=10;
+    const d=x=>({...x,l:x.l/e,w:x.w/e});const p=P.map(d),s=St.map(d),kk=k/e;
+    const R=rng(20261230);let best=null,bn=null,t0=Date.now(),n=0,stop=false;
+    (function tranche(){if(stop)return;const t=Date.now();
+      do{const a=essai(m,p,s,kk,R);let na=note(m,p,s,kk,a);
+        if(!bn||na[1]<bn[1]*1.6||na[0]<bn[0]){reduire(m,p,s,kk,a,R);na=note(m,p,s,kk,a)}
+        if(!bn||mieux(na,bn)){best=a;bn=na}n++}while(Date.now()-t<30);
+      if(Date.now()-t0<duree&&n<6000)setTimeout(tranche,0);
+      else{const sol={manque:best.manque,sur:prouve(m,p,s,kk,best,bn[1]),bins:best.bins.map(b=>({s:b.s,used:b.used,root:ech(b.root)}))};
+        fini(sol)}
+    })();
+    function ech(n){if(!n)return undefined;const o={x:n.x*e,y:n.y*e,w:n.w*e,h:n.h*e};
+      if(n.p!==undefined)Object.assign(o,{p:n.p,r:n.r,pw:n.pw*e,ph:n.ph*e,v:n.v,d:ech(n.d),b:ech(n.b)});return o}
+    return()=>{stop=true};
+  }
+  function traits(m,S,P,b,k){
+    const out=[];
+    if(m==="b"){let x=0;const L=[];b.used.forEach((n,i)=>{for(;n>0;n--)L.push(i)});L.sort((a,c)=>P[c].l-P[a].l||a-c);
+      const pl=[];for(const i of L){pl.push({i,x,l:P[i].l});x+=P[i].l;if(x<S.l)out.push({pos:x,i});x+=k}return{pl,cuts:out}}
+    const pl=[];(function v(n){if(!n||n.p===undefined)return;pl.push({i:n.p,x:n.x,y:n.y,w:n.pw,h:n.ph,r:n.r});
+      const V={v:true,x:n.x+n.pw,rel:n.pw,y:n.y},H={v:false,y:n.y+n.ph,rel:n.ph,x:n.x};
+      const a=n.pw<n.w,c=n.ph<n.h;
+      if(n.v){if(a)out.push({...V,len:n.h,mw:n.w,mh:n.h});if(c)out.push({...H,len:n.pw,mw:n.pw,mh:n.h})}
+      else{if(c)out.push({...H,len:n.w,mw:n.w,mh:n.h});if(a)out.push({...V,len:n.ph,mw:n.w,mh:n.ph})}
+      v(n.d);v(n.b)})(b.root);
+    return{pl,cuts:out}}
+  return{chercher,chutes,traits,aire};
+})();
+
+/* ===== État ===== */
+const $=i=>document.getElementById(i),CLE="combien-de-planches-v1";
+const COUL=["#f2b45c","#8fc3dd","#a9cf7d","#e99b8b","#c9aee0","#f0d76a","#7fcdb8","#d8b28d","#b4bfe8","#e3a3c4"];
+const FORMATS={p:[[2500,1250],[2440,1220],[2500,600],[2000,600],[1200,600]],b:[[2400],[2700],[3000],[4000]]};
+let nid=Date.now();const id=()=>"i"+(nid++).toString(36);
+const pc=(q,l,w,n,rot=true)=>({q:""+q,l:""+l,w:""+w,n:n||"",rot});
+const projet=n=>({id:id(),nom:n,mode:"p",u:"mm",lame:"3",p:{pieces:[pc(1,"","")],achat:[{l:"2500",w:"1250",prix:""}],maison:[]},b:{pieces:[pc(1,"","")],achat:[{l:"2400",w:"",prix:""}],maison:[]}});
+function exemple(){const p=projet("Exemple : bibliothèque");
+  p.p={pieces:[pc(2,1800,300,"Côté"),pc(6,764,280,"Étagère"),pc(1,1800,800,"Fond"),pc(1,764,80,"Plinthe")],achat:[{l:"2500",w:"1250",prix:"49,90"},{l:"1200",w:"600",prix:"17,90"}],maison:[]};
+  p.b={pieces:[pc(4,720,"","Pied"),pc(4,1150,"","Traverse longue"),pc(4,540,"","Traverse courte")],achat:[{l:"2400",w:"",prix:"6,90"},{l:"3000",w:"",prix:"8,20"}],maison:[]};return p}
+let E;try{E=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+if(!E||!Array.isArray(E.projets)||!E.projets.length){const p=exemple();E={cur:p.id,projets:[p],reserve:[]}}
+const cur=()=>E.projets.find(p=>p.id===E.cur)||E.projets[0],D=()=>cur()[cur().mode];
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nb=s=>{s=String(s).replace(/[\s\u00a0\u202f]/g,"").replace(",",".");return /^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN};
+const lettre=i=>(i>=26?lettre(i/26-1|0):"")+String.fromCharCode(65+i%26);
+const f=(v)=>{const u=cur().u==="cm"?100:10;return (Math.round(v/u*100)/100).toLocaleString("fr-FR",{maximumFractionDigits:2,useGrouping:false})};
+const eur=v=>v.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const dim=(o,m)=>f(o.l)+(m==="p"?" × "+f(o.w):"");
+const pl=(n,s,p)=>n+" "+(n>1?p||s+"s":s);
+const nomP=i=>P0[i].n||"Pièce "+lettre(P0[i].id);
+
+/* ===== Saisie ===== */
+function rendreSaisie(){
+  const c=cur(),d=D(),p=c.mode==="p";
+  $("nom").value=c.nom;$("lame").value=c.lame;
+  $("choix").innerHTML=E.projets.map(x=>`<option value="${x.id}"${x===c?" selected":""}>${esc(x.nom||"Sans nom")}</option>`).join("");
+  $("choix").hidden=E.projets.length<2;
+  $("modes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===c.mode));
+  $("unites").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===c.u));
+  $("noteRot").hidden=!p;
+  const inp=(k,v,a,x="")=>`<input data-k="${k}" value="${esc(v)}" aria-label="${a}" ${k==="n"?'maxlength="40"':'class="num" inputmode="decimal"'} ${x}>`;
+  const X='<button class="x" data-x aria-label="Retirer cette ligne">×</button>';
+  $("pieces").innerHTML=`<div class="g lab ${p?"pp":"pb"}"><span></span><span>Nb</span><span>Longueur</span>${p?"<span>Largeur</span>":""}<span>Nom</span></div>`+
+  d.pieces.map((o,i)=>`<div class="g lig ${p?"pp":"pb"}" data-i="${i}"><span class="code" style="background:${COUL[i%10]}">${lettre(i)}</span>${inp("q",o.q,"Quantité")}${inp("l",o.l,"Longueur")}${p?inp("w",o.w,"Largeur"):""}${inp("n",o.n,"Nom","")}${p?`<button class="rot" data-r aria-pressed="${o.rot}" aria-label="La pièce peut être tournée" title="${o.rot?"Peut être tournée":"Sens du fil imposé"}">${o.rot?"↻":'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6h18M1 10h18M1 14h18"/></svg>'}</button>`:""}${X}</div>`).join("");
+  $("achat").innerHTML=(d.achat.length?`<div class="g lab ${p?"sp":"sb"}"><span>Longueur</span>${p?"<span>Largeur</span>":""}<span>Prix (€)</span></div>`:'<p class="note">Aucun format à acheter : seules vos chutes seront utilisées.</p>')+
+  d.achat.map((o,i)=>`<div class="g lig ${p?"sp":"sb"}" data-i="${i}">${inp("l",o.l,"Longueur du format")}${p?inp("w",o.w,"Largeur du format"):""}${inp("prix",o.prix,"Prix unitaire",'placeholder="facultatif"')}${X}</div>`).join("");
+  $("maison").innerHTML=(d.maison.length?`<div class="g lab ${p?"sp":"sb"}"><span>Longueur</span>${p?"<span>Largeur</span>":""}<span>Nombre</span></div>`:"")+
+  d.maison.map((o,i)=>`<div class="g lig ${p?"sp":"sb"}" data-i="${i}">${inp("l",o.l,"Longueur de la chute")}${p?inp("w",o.w,"Largeur de la chute"):""}${inp("q",o.q,"Nombre de chutes")}${X}</div>`).join("");
+  $("formats").innerHTML=FORMATS[c.mode].filter(a=>!d.achat.some(o=>enDix(o.l)===a[0]*10&&(!p||enDix(o.w)===a[1]*10))).map(a=>`<span class="puce"><button data-f="${a}">+ ${a.map(v=>f(v*10)).join(" × ")}</button></span>`).join("");
+  rendreReserve();
+}
+function rendreReserve(){const m=cur().mode,r=E.reserve.filter(o=>o.m===m);
+  $("reserve").innerHTML=r.length?`<p class="note">Chutes gardées de vos autres projets :</p><div class="puces">`+r.map(o=>`<span class="puce"><button data-prend="${o.id}">+ ${dim(o,m)}${o.q>1?" (×"+o.q+")":""}, ${esc(o.nom)}</button><button data-jette="${o.id}" aria-label="Oublier cette chute">×</button></span>`).join("")+"</div>":""}
+const enDix=s=>{const v=nb(s);return Math.round(v*(cur().u==="cm"?100:10))};
+const LISTES={pieces:()=>D().pieces,achat:()=>D().achat,maison:()=>D().maison};
+for(const k in LISTES){
+  $(k).addEventListener("input",e=>{const r=e.target.closest(".lig");if(!r)return;LISTES[k]()[r.dataset.i][e.target.dataset.k]=e.target.value;change()});
+  $(k).addEventListener("click",e=>{const r=e.target.closest(".lig");if(!r)return;const L=LISTES[k](),i=+r.dataset.i;
+    if(e.target.closest("[data-x]")){const o=L.splice(i,1)[0];if(k==="pieces"&&!L.length)L.push(pc(1,"",""));rendreSaisie();change();
+      if(o.l)toast("Ligne retirée.",()=>{L.splice(i,0,o);rendreSaisie();change()})}
+    else if(e.target.closest("[data-r]")){L[i].rot=!L[i].rot;rendreSaisie();change();$(k).querySelector(`[data-i="${i}"] .rot`).focus()}});
+  $(k).addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();ajout(k)}});
+}
+function ajout(k,o){LISTES[k]().push(o||(k==="pieces"?pc(1,"",""):k==="achat"?{l:"",w:"",prix:""}:{l:"",w:"",q:"1"}));rendreSaisie();change();if(!o)$(k).querySelector(".lig:last-child [data-k=l]").focus()}
+$("addP").onclick=()=>ajout("pieces");$("addA").onclick=()=>ajout("achat");$("addM").onclick=()=>ajout("maison");
+$("formats").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const a=b.dataset.f.split(",").map(v=>f(v*10));ajout("achat",{l:a[0],w:a[1]||"",prix:""})};
+$("reserve").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.prend||b.dataset.jette,o=E.reserve.find(x=>x.id===i),pos=E.reserve.indexOf(o);
+  E.reserve.splice(pos,1);if(b.dataset.prend)ajout("maison",{l:f(o.l),w:o.w?f(o.w):"",q:""+o.q});else{rendreReserve();sauver();toast("Chute oubliée.",()=>{E.reserve.splice(pos,0,o);rendreReserve();sauver()})}};
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b){cur().mode=b.dataset.m;rendreSaisie();change()}};
+$("unites").onclick=e=>{const b=e.target.closest("button"),c=cur();if(!b||b.dataset.u===c.u)return;const g=b.dataset.u==="cm"?.1:10;
+  const cv=s=>{const v=nb(s);return isNaN(v)?s:String(+(v*g).toFixed(3)).replace(".",",")};
+  for(const m of "pb")for(const k of ["pieces","achat","maison"])c[m][k].forEach(o=>{o.l=cv(o.l);if(o.w)o.w=cv(o.w)});
+  c.u=b.dataset.u;rendreSaisie();change()};
+$("lame").oninput=e=>{cur().lame=e.target.value;change()};
+$("nom").oninput=e=>{cur().nom=e.target.value;const o=$("choix").selectedOptions[0];if(o)o.textContent=e.target.value||"Sans nom";sauver()};
+$("choix").onchange=e=>{E.cur=e.target.value;rendreSaisie();change()};
+$("nouveau").onclick=()=>{const u=cur().u,p=projet("Nouveau projet");if(u==="cm"){p.u="cm";p.p.achat[0]={l:"250",w:"125",prix:""};p.b.achat[0].l="240"}
+  p.mode=cur().mode;p.lame=cur().lame;E.projets.push(p);E.cur=p.id;rendreSaisie();change();$("nom").focus();$("nom").select()};
+$("suppr").onclick=()=>{const p=cur(),i=E.projets.indexOf(p);E.projets.splice(i,1);let v;if(!E.projets.length){v=projet("Nouveau projet");E.projets.push(v)}
+  E.cur=E.projets[Math.max(0,i-1)].id;rendreSaisie();change();
+  toast("Projet supprimé.",()=>{if(v)E.projets.splice(E.projets.indexOf(v),1);E.projets.splice(i,0,p);E.cur=p.id;rendreSaisie();change()})};
+let tt;function toast(t,annule){clearTimeout(tt);const z=$("toast");z.textContent=t;if(annule){const b=document.createElement("button");b.textContent="Annuler";b.onclick=()=>{z.hidden=true;annule()};z.append(b)}z.hidden=false;tt=setTimeout(()=>z.hidden=true,annule?7000:3000)}
+
+/* Coller une liste */
+$("coller").onclick=()=>{const p=cur().mode==="p";$("dex").textContent=`Une pièce par ligne, en ${cur().u} : `+(p?"« 4 x 720 x 300 montant » (nombre, longueur, largeur, nom).":"« 4 x 720 pied » (nombre, longueur, nom).")+" Un copier-coller de tableur marche aussi : nom, longueur, "+(p?"largeur, ":"")+"nombre.";$("dtx").value="";$("derr").textContent="";$("dlg").showModal()};
+$("dno").onclick=()=>$("dlg").close();
+function lireListe(txt,mode){const N=mode==="p"?2:1,ok=[],ko=[];
+  for(const l of txt.split(/\r?\n/)){if(!l.trim())continue;let q=1,d,n="";
+    if(/[\t;]/.test(l)){const c=l.split(/[\t;]/).map(s=>s.trim()),v=c.filter(s=>!isNaN(nb(s))).map(nb);n=c.filter(s=>s&&isNaN(nb(s))).join(" ");d=v.slice(0,N);if(v.length>N)q=v[N]}
+    else{const S="\\d+(?:[.,]\\d+)?",g=`${S}(?:\\s*[x×*X]\\s*${S})*`;let r=l.match(new RegExp(`^\\s*(${g})\\s*(?:mm|cm)?(?![\\d.,])(.*)$`));let s;
+      if(r){s=r[1];n=r[2]}else if(r=l.match(new RegExp(`^(.*?\\D)(${g})\\s*(?:mm|cm)?\\s*$`))){s=r[2];n=r[1]}
+      if(s){d=s.split(/[x×*X]/).map(nb);if(d.length===N+1)q=d.shift()}
+      n=n.replace(/^[\s:,\-–]+|[\s:,\-–]+$/g,"")}
+    if(d&&d.length===N&&d.every(v=>v>0)&&q>0&&Number.isInteger(q))ok.push(pc(q,...[0,1].map(i=>d[i]?String(d[i]).replace(".",","):""),n.slice(0,40)));else ko.push(l.trim())}
+  return{ok,ko}}
+$("dok").onclick=()=>{const r=lireListe($("dtx").value,cur().mode);
+  if(r.ok.length){const L=D().pieces;if(L.length&&!L[L.length-1].l)L.pop();L.push(...r.ok);rendreSaisie();change()}
+  if(r.ko.length||!r.ok.length){$("dtx").value=r.ko.join("\n");$("derr").textContent=(r.ok.length?pl(r.ok.length,"pièce ajoutée","pièces ajoutées")+". ":"")+(r.ko.length?"Ces lignes n’ont pas été comprises : corrigez-les puis réessayez.":"La liste est vide.")}
+  else{$("dlg").close();toast(pl(r.ok.length,"ligne ajoutée","lignes ajoutées")+".")}};
+
+/* ===== Calcul ===== */
+let P0=[],S0=[],K0=0,stop=null,tmr=null;
+function lire(){const d=D(),m=cur().mode,err=[];let vide=0;
+  const bad=(k,i,c,on)=>{const r=$(k).querySelector(`.lig[data-i="${i}"]`);if(!r)return;const el=r.querySelector(`[data-k="${c}"]`);if(el){el.classList.toggle("bad",on);el.setAttribute("aria-invalid",on)}r.classList.toggle("err",!!r.querySelector(".bad"))};
+  const ligne=(k,o,i,extra)=>{const vid=!String(o.l).trim()&&(m==="b"||!String(o.w).trim());let ok=true;
+    for(const c of m==="p"?["l","w"]:["l"]){const v=enDix(o[c]),b=!(v>0&&v<=200000);bad(k,i,c,b&&!vid);if(b)ok=false}
+    if(extra){const v=nb(o[extra]),b=!(Number.isInteger(v)&&v>0&&v<=999);bad(k,i,extra,b&&!vid);if(b)ok=false}
+    if(vid)vide++;else if(!ok)err.push(k);return ok};
+  P0=[];S0=[];
+  d.pieces.forEach((o,i)=>{if(ligne("pieces",o,i,"q"))P0.push({l:enDix(o.l),w:m==="p"?enDix(o.w):0,q:nb(o.q),n:o.n.trim(),rot:o.rot,id:i})});
+  d.maison.forEach((o,i)=>{if(ligne("maison",o,i,"q"))S0.push({l:enDix(o.l),w:m==="p"?enDix(o.w):0,q:nb(o.q),home:true})});
+  const A=[];d.achat.forEach((o,i)=>{const pv=String(o.prix).trim(),px=pv?nb(o.prix):null,b=pv!==""&&!(px>=0);bad("achat",i,"prix",b);if(b&&o.l)err.push("achat");if(ligne("achat",o,i)&&!b)A.push({l:enDix(o.l),w:m==="p"?enDix(o.w):0,q:1e9,prix:px})});
+  const prix=A.length>0&&A.every(a=>a.prix>0);A.forEach(a=>a.cout=prix?a.prix:Moteur.aire(m,a)/(m==="p"?1e8:1e4));S0.push(...A);
+  const kv=nb(cur().lame);const kb=!(kv>=0&&kv<=20);$("lame").setAttribute("aria-invalid",kb);$("lame").style.borderColor=kb?"var(--rouge)":"";K0=kb?30:Math.round(kv*10);
+  return{err:err.length||kb,prix,m,kb}}
+const tient=(p,s,m)=>m==="b"?p.l<=s.l:(p.l<=s.l&&p.w<=s.w)||(p.rot&&p.w<=s.l&&p.l<=s.w);
+function change(){sauver();clearTimeout(tmr);if(stop){stop();stop=null}
+  const L=lire(),c=cur(),m=L.m,R=$("res");
+  const msg=(t,s)=>{R.innerHTML=`<p class="verdict">${t}</p><p class="sous">${s}</p>`;$("bt").textContent=t};
+  if(L.err)return msg("Une valeur à corriger",L.kb?"L’épaisseur de la lame de scie doit être comprise entre 0 et 20 mm.":"Les cases encadrées de rouge doivent contenir un nombre positif (quantités : entier jusqu’à 999).");
+  if(!P0.length)return msg("Quelles pièces vous faut-il ?","Notez la longueur"+(m==="p"?", la largeur":"")+" et le nombre de chaque pièce : le plan apparaît tout de suite.");
+  if(P0.reduce((a,p)=>a+p.q,0)>1500)return msg("Trop de pièces","Le calcul s’arrête à 1 500 pièces. Séparez votre liste en plusieurs projets.");
+  if(!S0.length)return msg("Dans quoi couper ?","Ajoutez un format vendu en magasin ou une chute que vous avez déjà.");
+  const gr=P0.filter(p=>!S0.some(s=>tient(p,s,m)));
+  if(gr.length)return msg("Pièce trop grande",gr.map(p=>`<b>${esc(p.n||"Pièce "+lettre(p.id))}</b> (${dim(p,m)}) ne rentre dans aucun de vos formats${m==="p"&&!p.rot?", dans le sens du fil imposé":""}`).join(". ")+". Ajoutez un format plus grand ou modifiez la pièce.");
+  const cle=JSON.stringify([m,K0,P0.map(p=>[p.l,p.w,p.q,p.rot]),S0]),pk="plan_"+m;
+  if(c[pk]&&c[pk].cle===cle)return afficher(L);
+  R.style.opacity=.55;$("bt").textContent="Calcul…";
+  tmr=setTimeout(()=>{stop=Moteur.chercher(m,P0,S0,K0,900,sol=>{stop=null;c[pk]={cle,sol,faits:{}};sauver();afficher(L)})},220);
+}
+/* ===== Résultat ===== */
+let G=[];
+function grouper(sol){const M=new Map();for(const b of sol.bins){const k=b.s+JSON.stringify(b.root||b.used);if(M.has(k))M.get(k).n++;else M.set(k,{b,n:1})}
+  return[...M.values()].sort((a,b)=>(S0[b.b.s].home?1:0)-(S0[a.b.s].home?1:0)||Moteur.aire(cur().mode,S0[b.b.s])-Moteur.aire(cur().mode,S0[a.b.s])||b.n-a.n)}
+const utile=(o,m)=>m==="b"?o.l>=1500:Math.min(o.l,o.w)>=1000&&Math.max(o.l,o.w)>=3000;
+function etapes(T,m){return T.cuts.map(c=>m==="b"?`Couper à ${f(c.pos)} du bout gauche : ${nomP(c.i)} (${f(P0[c.i].l)})`:
+  `Dans le morceau de ${f(c.mw)} × ${f(c.mh)}, trait ${c.v?"vertical":"horizontal"} à ${f(c.rel)} du bord ${c.v?"gauche":"haut"}, sur ${f(c.len)}`)}
+function achats(sol){const n=S0.map(()=>0);sol.bins.forEach(b=>n[b.s]++);return S0.map((s,i)=>({s,n:n[i]})).filter(o=>o.n)}
+function afficher(L){
+  const c=cur(),m=c.mode,pk=c["plan_"+m],sol=pk.sol,R=$("res"),mot=m==="p"?["panneau","panneaux"]:["barre","barres"];R.style.opacity=1;
+  G=grouper(sol);const A=achats(sol),ac=A.filter(o=>!o.s.home),nA=ac.reduce((a,o)=>a+o.n,0),nM=A.filter(o=>o.s.home).reduce((a,o)=>a+o.n,0),
+  cout=ac.reduce((a,o)=>a+o.n*o.s.cout,0);
+  let tot=0,net=0;sol.bins.forEach(b=>{tot+=Moteur.aire(m,S0[b.s]);b.used.forEach((n,i)=>net+=n*Moteur.aire(m,P0[i]))});
+  const mq=sol.manque.map((n,i)=>({n,i})).filter(o=>o.n);
+  const titre=nA?`${pl(nA,...mot)} à acheter${L.prix?", "+eur(cout):""}`:mq.length?"Il manque de la matière":"Rien à acheter";
+  $("bt").textContent=titre;
+  const ch=[];G.forEach(g=>Moteur.chutes(m,S0[g.b.s],P0,g.b,K0).forEach(o=>{if(!utile(o,m))return;const l=m==="p"?Math.max(o.l,o.w):o.l,w=m==="p"?Math.min(o.l,o.w):0,e=ch.find(x=>x.l===l&&x.w===w);if(e)e.q+=g.n;else ch.push({l,w,q:g.n})}));
+  ch.sort((a,b)=>Moteur.aire(m,b)-Moteur.aire(m,a));
+  let h=`<div class="impr"><h2>${esc(c.nom)}</h2></div><p class="verdict">${titre}</p>`;
+  const det=ac.map(o=>`${o.n} × ${dim(o.s,m)}${L.prix?" à "+eur(o.s.cout):""}`).join(" + ");
+  h+=`<p class="sous">${det?`<b>${det}</b>${c.u==="cm"?" (cm)":" (mm)"}. `:""}${nM?`Avec ${pl(nM,"morceau","morceaux")} que vous avez déjà. `:""}${Math.round(net/tot*100)} % de la matière finit dans vos pièces.${nA&&!mq.length&&sol.sur?L.prix?" Impossible de faire moins cher avec ces formats.":" Impossible d’en acheter moins avec ces formats.":nA&&!mq.length?" C’est le meilleur plan trouvé.":""}</p>`;
+  if(nA&&!L.prix&&S0.filter(s=>!s.home).length>1)h+=`<p class="note noprint">Indiquez le prix de chaque format pour obtenir le choix le moins cher ; pour l’instant, c’est la quantité de matière qui est réduite.</p>`;
+  if(mq.length)h+=`<p class="alerte"><b>Pas assez de matière.</b> Il manque de quoi couper : ${mq.map(o=>`${o.n} × ${esc(nomP(o.i))} (${dim(P0[o.i],m)})`).join(", ")}. Ajoutez un format à acheter.</p>`;
+  h+=`<div class="acts noprint"><button class="b f" id="imp">Imprimer le plan</button><button class="b" id="cop">Copier en texte</button></div>`;
+  h+=`<div class="impr"><table><tr><th></th><th>Pièce</th><th>Dimensions (${c.u})</th><th>Nombre</th></tr>${P0.map((p,i)=>`<tr><td>${lettre(p.id)}</td><td>${esc(p.n)}</td><td>${dim(p,m)}</td><td>${p.q}</td></tr>`).join("")}</table><p>Lame : ${f(K0)} ${c.u}</p></div>`;
+  const maxL=Math.max(...G.map(g=>S0[g.b.s].l)),W=Math.max(240,R.clientWidth-parseFloat(getComputedStyle(R).paddingLeft)*2);
+  let no=0;
+  G.forEach((g,gi)=>{const S=S0[g.b.s],T=Moteur.traits(m,S,P0,g.b,K0),E1=etapes(T,m),d=pk.faits[gi]||[];
+    const de=no+1;no+=g.n;const quoi=m==="p"?"Panneau":"Barre";
+    h+=`<div class="pl${d.filter(Boolean).length===g.n?" fini":""}" data-g="${gi}"><div class="t"><h3>${g.n>1?`${quoi==="Barre"?"Barres":"Panneaux"} ${de} à ${no}`:`${quoi} ${de}`} : ${dim(S,m)}${S.home?", déjà chez vous":""}</h3>
+    <div class="faits noprint">${Array.from({length:g.n},(_,j)=>`<label><input type="checkbox" data-j="${j}"${d[j]?" checked":""} aria-label="${quoi} ${de+j} : coupe faite">${g.n>1?de+j:m==="p"?"Coupé":"Coupée"}</label>`).slice(0,60).join("")}</div></div>
+    ${g.n>1?`<p class="note" style="margin:0">Même découpe pour les ${g.n}${g.n>1?", à cocher une fois coupé"+(m==="b"?"es":"s"):""}.</p>`:""}
+    ${m==="p"?dessinP(S,T,W,maxL):dessinB(S,T,W,maxL)}
+    ${E1.length?`<details><summary>${pl(E1.length,"trait de scie","traits de scie")}, dans l’ordre</summary><ol class="et">${E1.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`:'<p class="note">Aucune coupe : la pièce fait exactement ce format.</p>'}</div>`});
+  if(ch.length)h+=`<div class="ch"><h2>Chutes à garder</h2><ul>${ch.map(o=>`<li>${o.q>1?o.q+" × ":""}${dim(o,m)}</li>`).join("")}</ul><button class="b noprint" id="gard"${pk.range?" disabled":""}>${pk.range?"Chutes gardées":"Garder pour un prochain projet"}</button></div>`;
+  R.innerHTML=h;
+  $("imp").onclick=()=>{print()};
+  $("cop").onclick=async()=>{const t=texte(L,titre,ch);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{ok=document.execCommand("copy")}catch(_){}a.remove()}toast(ok?"Plan copié.":"La copie a été refusée par le navigateur.")};
+  if($("gard"))$("gard").onclick=()=>{const nv=ch.map(o=>({id:id(),m,l:o.l,w:o.w,q:o.q,nom:c.nom||"Sans nom"}));E.reserve.push(...nv);pk.range=true;sauver();rendreReserve();afficher(L);toast("Chutes gardées : elles sont proposées dans « Déjà chez vous ».",()=>{E.reserve=E.reserve.filter(x=>!nv.includes(x));pk.range=false;sauver();rendreReserve();afficher(L)})};
+  R.querySelectorAll(".faits input").forEach(i=>i.onchange=()=>{const z=i.closest(".pl"),g=+z.dataset.g,a=pk.faits[g]=pk.faits[g]||[];a[i.dataset.j]=i.checked;z.classList.toggle("fini",a.filter(Boolean).length===G[g].n);sauver()});
+}
+function texte(L,titre,ch){const c=cur(),m=c.mode,sol=c["plan_"+m].sol;let t=`${c.nom}\n${titre}\n`;achats(sol).forEach(o=>t+=`- ${o.n} × ${dim(o.s,m)} ${c.u}${o.s.home?" (déjà chez moi)":L.prix?" à "+eur(o.s.cout):""}\n`);
+  t+=`\nPièces\n`+P0.map(p=>`- ${lettre(p.id)} : ${p.q} × ${dim(p,m)} ${p.n}`.trimEnd()).join("\n")+"\n";
+  sol.manque.forEach((n,i)=>{if(n)t+=`MANQUE : ${n} × ${nomP(i)}\n`});
+  let no=0;G.forEach(g=>{const S=S0[g.b.s];const a=no+1;no+=g.n;t+=`\n${m==="p"?"Panneau":"Barre"} ${g.n>1?a+" à "+no:a} (${dim(S,m)})\n`;t+="Pièces : "+g.b.used.map((n,i)=>n?n+" × "+nomP(i):0).filter(Boolean).join(", ")+"\n";etapes(Moteur.traits(m,S,P0,g.b,K0),m).forEach((e,i)=>t+=`${i+1}. ${e}\n`)});
+  if(ch.length)t+="\nChutes à garder\n"+ch.map(o=>`- ${o.q} × ${dim(o,m)}`).join("\n")+"\n";return t+`\nLame comptée : ${(K0/10+"").replace(".",",")} mm\n`}
+const HACH='<pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e6ebe5"/><path d="M0 0V8" stroke="#bccabf" stroke-width="2"/></pattern>';
+const larg=(t,s)=>t.length*s*.56;
+function couper(t,s,w){if(larg(t,s)<=w)return t;const n=Math.floor(w/(s*.56))-1;return n>=3?t.slice(0,n)+"…":""}
+function dessinP(S,T,W,maxL){
+  const mg=22,s=Math.min((W-mg-2)/maxL,520/S.w),w=S.l*s,h=S.w*s;let o=`<svg class="plan" width="${w+mg+2}" height="${h+mg+2}" viewBox="0 0 ${w+mg+2} ${h+mg+2}" role="img" aria-label="Plan de coupe du panneau ${dim(S,"p")}"><defs>${HACH}</defs>
+  <g font-size="13" fill="#50635a" text-anchor="middle"><text x="${mg+w/2}" y="14">${f(S.l)}</text><text transform="translate(14 ${mg+h/2}) rotate(-90)">${f(S.w)}</text></g><g transform="translate(${mg} ${mg})"><rect width="${w}" height="${h}" fill="url(#ha)"/>`;
+  const boites=[];T.pl.forEach(p=>{const x=p.x*s,y=p.y*s,pw=p.w*s,ph=p.h*s,q=P0[p.i],L=lettre(q.id);
+    o+=`<rect x="${x}" y="${y}" width="${pw}" height="${ph}" fill="${COUL[q.id%10]}"/>`;
+    const vert=ph>pw*1.25,a=vert?ph:pw,b=vert?pw:ph,cx=x+pw/2,cy=y+ph/2,D1=f(q.l)+" × "+f(q.w);
+    const g=[];const nm=b>=52?couper(q.n,14,a-10):"";
+    if(b>=34&&larg(D1,13)<a-8){g.push([L,17,800]);if(nm)g.push([nm,14,500]);g.push([D1,13,500])}
+    else if(b>=15&&larg(L+"  "+D1,13)<a-8)g.push([L+"  "+D1,13,700]);
+    else if(b>=11)g.push([L,Math.min(15,b,a),800]);
+    const H=g.reduce((z,l)=>z+l[1]+3,0);let yy=-H/2;const tl=Math.max(0,...g.map(l=>larg(l[0],l[1])))/2;boites.push([cx,cy,vert?H/2:tl,vert?tl:H/2]);
+    o+=`<g transform="translate(${cx} ${cy})${vert?" rotate(-90)":""}" text-anchor="middle" fill="#17261f">`+g.map(l=>{yy+=l[1];const r=`<text y="${yy-1}" font-size="${l[1]}" font-weight="${l[2]}">${esc(l[0])}</text>`;yy+=3;return r}).join("")+"</g>"});
+  const pris=[];let nums="";
+  T.cuts.forEach((c,i)=>{const e=K0*s,sw=Math.max(1.6,Math.min(e,4)),x=c.x*s+(c.v?Math.min(e,w-c.x*s)/2:0),y=c.y*s+(c.v?0:Math.min(e,h-c.y*s)/2),l=c.len*s;
+    o+=`<path d="M${x} ${y}${c.v?"v":"h"}${l}" stroke="#c62a14" stroke-width="${sw}"/>`;
+    let ok=null,bg=1/0;for(const t of [.5,.25,.75,.12,.88,.38,.62,.06,.94,.18,.82]){const nx=Math.max(8,Math.min(w-8,x+(c.v?0:l*t))),ny=Math.max(8,Math.min(h-8,y+(c.v?l*t:0)));if(pris.some(q=>Math.hypot(q[0]-nx,q[1]-ny)<18))continue;
+      let gn=0;for(const q of boites){const ox=q[2]+8-Math.abs(q[0]-nx),oy=q[3]+8-Math.abs(q[1]-ny);if(ox>0&&oy>0)gn+=Math.min(ox,oy)}if(gn<bg-.5){bg=gn;ok=[nx,ny]}if(!gn)break}
+    if(ok&&l>16){pris.push(ok);nums+=`<circle cx="${ok[0]}" cy="${ok[1]}" r="8" fill="#c62a14"/><text x="${ok[0]}" y="${ok[1]+4}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text>`}});
+  return o+nums+`<rect width="${w}" height="${h}" fill="none" stroke="#17261f" stroke-width="1.5"/></g></svg>`}
+function dessinB(S,T,W,maxL){
+  const s=(W-4)/maxL,w=S.l*s,H=46;let o=`<svg class="plan" width="${w+4}" height="${H+24}" viewBox="0 0 ${w+4} ${H+24}" role="img" aria-label="Plan de coupe de la barre ${dim(S,"b")}"><defs>${HACH}</defs><g transform="translate(2 2)"><rect width="${w}" height="${H}" fill="url(#ha)"/>`;
+  T.pl.forEach(p=>{const q=P0[p.i],x=p.x*s,pw=p.l*s,L=lettre(q.id),t=L+"  "+f(q.l);o+=`<rect x="${x}" width="${pw}" height="${H}" fill="${COUL[q.id%10]}"/><g text-anchor="middle" fill="#17261f">`;
+    const nm=couper(q.n,13,pw-8);
+    if(larg(t,15)<pw-4)o+=`<text x="${x+pw/2}" y="${nm?20:28}" font-size="15" font-weight="800">${t}</text>`+(nm?`<text x="${x+pw/2}" y="37" font-size="13">${esc(nm)}</text>`:"");
+    else if(pw>9)o+=`<text x="${x+pw/2}" y="28" font-size="${Math.min(15,pw)}" font-weight="800">${L}</text>`;o+="</g>"});
+  let der=-99;T.cuts.forEach(c=>{const x=c.pos*s,t=f(c.pos),lw=larg(t,13);o+=`<path d="M${x} -2V${H+5}" stroke="#c62a14" stroke-width="2"/>`;
+    const cx=Math.max(lw/2,Math.min(w-lw/2,x));if(cx-lw/2>der+5){o+=`<text x="${cx}" y="${H+18}" font-size="13" font-weight="700" fill="#c62a14" text-anchor="middle">${t}</text>`;der=cx+lw/2}});
+  return o+`<rect width="${w}" height="${H}" fill="none" stroke="#17261f" stroke-width="1.5"/></g></svg>`}
+$("barre").onclick=()=>$("res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+if("IntersectionObserver" in window)new IntersectionObserver(e=>{$("barre").style.visibility=e[0].isIntersecting?"hidden":""},{rootMargin:"0px 0px -45% 0px"}).observe($("res"));
+let lw=innerWidth,rz;addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{if(!stop)change()},150)}});
+addEventListener('beforeprint',()=>document.querySelectorAll('#res details').forEach(x=>x.open=true));
+rendreSaisie();change();
+</script>
+</body>
+</html>
