@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dossier complet</title>
+<meta name="description" content="Réunissez PDF et photos en un seul PDF classé, avec sommaire, sous le poids demandé. Rien ne quitte l'appareil.">
+<style>
+:root{color-scheme:light;--ink:#16252e;--soft:#526570;--desk:#d5dfe4;--paper:#fff;--line:#c3ced4;--act:#0b5563;--act2:#083f4a;--warn:#8a3b12;--warnbg:#fdebdf;--ok:#1d6b43}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:14px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:.92rem}
+.top a,.lnk{color:var(--act);background:none;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.02;letter-spacing:-.03em;margin:18px 0 12px;font-weight:800;text-wrap:balance}
+.lead{max-width:56ch;margin:0 0 24px;font-size:1.06rem}
+h2{font-size:1.15rem;margin:30px 0 12px;letter-spacing:-.01em}
+.btn{background:var(--act);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;min-height:46px}
+.btn:hover{background:var(--act2)}.btn:disabled{background:#8da0a8;cursor:default}
+.btn2{background:#fff;border:1.5px solid var(--act);color:var(--act);border-radius:8px;padding:8px 13px;font-weight:600;min-height:44px}
+.btn2:hover{background:#e9f2f4}
+/* accueil */
+.quick{background:var(--paper);border:2px dashed var(--act);border-radius:12px;padding:26px 20px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.quick p{margin:0;flex:1 1 260px}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 14px;padding-top:12px}
+.model{position:relative;text-align:left;background:var(--c);border:0;border-radius:0 10px 10px 10px;padding:16px;min-height:96px;display:flex;flex-direction:column;justify-content:flex-start}
+.model::before{content:"";position:absolute;left:0;top:-11px;width:42%;height:12px;background:var(--c);border-radius:8px 8px 0 0}
+.model b{display:block;font-size:1.08rem}.model span{font-size:.9rem}
+.model:hover{filter:brightness(1.05)}
+.saved{list-style:none;margin:0;padding:0;background:#fff;border-radius:10px}
+.saved li{display:flex;align-items:center;gap:10px;padding:4px 14px;border-top:1px solid var(--line)}
+.saved li:first-child{border:0}
+.saved .open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:10px 0}
+.saved small{color:var(--soft);display:block}
+/* dossier */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:start;margin-top:8px}
+.piece{--c:#e9a;display:grid;grid-template-columns:46px minmax(0,1fr);margin-bottom:12px;background:var(--paper);border-radius:12px;overflow:hidden;position:relative}
+.piece.over{box-shadow:0 0 0 3px var(--act)}
+.piece.drag{opacity:.75;box-shadow:0 10px 26px #16252e55;z-index:3}
+.tab{background:var(--c);display:flex;flex-direction:column;align-items:center;padding:4px 0}
+.grip{width:46px;height:48px;border:0;background:none;font-size:1.3rem;font-weight:800;touch-action:none;cursor:grab}
+.mv{width:46px;height:34px;border:0;background:none;font-size:.8rem}.mv:disabled{opacity:.25}
+.pb{padding:10px 14px 12px;min-width:0}
+.ph{display:flex;align-items:center;gap:6px}
+.ph input{flex:1;min-width:0;border:0;border-bottom:1.5px solid transparent;background:none;font-weight:700;font-size:1.06rem;padding:7px 0;border-radius:0}
+.ph input:hover{border-color:var(--line)}.ph input:focus{border-color:var(--act);outline:0}
+.x{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:1.25rem;border-radius:8px;flex:none}.x:hover{background:#edf1f3;color:var(--ink)}
+.hint{margin:0 0 8px;color:var(--soft);font-size:.9rem}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 3px 10px;align-items:flex-end}
+.pg{flex:none;border:0;background:none;padding:0;text-align:center;font-size:.8rem;color:var(--soft);position:relative}
+.pg .im{display:grid;place-items:center;height:124px;min-width:70px;background:#eef2f4;border:1px solid var(--line)}
+.pg canvas{display:block;max-height:122px;max-width:176px;background:#fff}
+.pg.off .im{opacity:.3}.pg.off span{text-decoration:line-through}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.row label{font-size:.9rem;color:var(--soft);display:flex;align-items:center;gap:8px}
+.row label input{width:120px}
+.field{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:9px 11px;min-height:44px;width:100%}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:9px 12px;font-size:.92rem;margin:8px 0}
+.adds{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+aside{position:sticky;top:14px;background:var(--ink);color:#fff;border-radius:14px;padding:18px}
+aside label.l{display:block;font-size:.9rem;margin:0 0 12px}
+aside .field{color:var(--ink);margin-top:4px;border-color:#fff}
+.chk{display:flex;gap:10px;align-items:center;min-height:42px}.chk input{width:21px;height:21px;accent-color:#f2b632;flex:none}
+aside .btn{width:100%;background:#f2b632;color:var(--ink);margin-top:10px;font-size:1.05rem}aside .btn:hover{background:#ffc94e}aside .btn:disabled{background:#6d7e87;color:#d5dfe4}
+.stat{margin:0 0 12px;font-size:.95rem}.stat b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.res{background:#fff;color:var(--ink);border-radius:10px;padding:14px;margin-top:14px}
+.res p{margin:0 0 8px}.res .btn2{width:100%;margin-top:8px}.res .btn{margin-top:4px}
+.priv{font-size:.85rem;color:#c3ced4;margin:14px 0 0}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:96vh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#16252ecc}
+.dv{background:#dfe6ea;display:grid;place-items:center;height:min(66vh,760px);padding:10px}
+.dv canvas{max-width:100%;max-height:calc(min(66vh,760px) - 20px);background:#fff;box-shadow:0 2px 10px #16252e33}
+.dh{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px}.dh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db{padding:12px 14px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.db select{width:auto;flex:1 1 180px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:6px 16px;display:flex;gap:14px;align-items:center;z-index:20;max-width:94vw;box-shadow:0 6px 24px #16252e66;min-height:48px}
+.toast button{background:none;border:0;color:#ffd069;font-weight:700;min-height:44px}
+.pw{display:flex;gap:8px;padding:0 16px 16px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:480px){.dv{height:54vh}.dv canvas{max-height:calc(54vh - 20px)}.piece{grid-template-columns:42px minmax(0,1fr)}.grip,.mv{width:42px}.pb{padding:8px 10px 10px}.adds button{flex:1 1 100%}}
+@media(prefers-reduced-motion:no-preference){.btn,.btn2,.model{transition:background .15s,filter .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../../index.html">← Galerie</a><button class="lnk" id="back" hidden>Tous mes dossiers</button></div>
+  <main id="home">
+    <h1>Dossier complet</h1>
+    <p class="lead">Réunissez vos PDF et vos photos en un seul PDF classé, avec sommaire, sous le poids demandé. Tout se passe sur cet appareil : aucun fichier n'est envoyé.</p>
+    <div class="quick"><p><b>Vous avez déjà les fichiers ?</b><br>Ajoutez-les tous d'un coup ou déposez-les ici : chacun devient une pièce.</p><button class="btn" id="qadd">Choisir des fichiers</button></div>
+    <div id="savedBox" hidden><h2>Mes dossiers</h2><ul class="saved" id="saved"></ul></div>
+    <h2>Partir d'une liste de pièces</h2>
+    <div class="models" id="models"></div>
+  </main>
+  <main id="work" hidden>
+    <div class="cols">
+      <section aria-label="Pièces du dossier">
+        <div id="lawNote" class="hint"></div>
+        <div id="pieces"></div>
+        <div class="adds"><button class="btn" id="addFiles">Ajouter des fichiers</button><button class="btn2" id="addPiece">Ajouter une pièce vide</button></div>
+        <p class="hint" style="margin-top:10px">Les fichiers ajoutés ici sont rangés d'après leur nom et leur contenu. Touchez une page pour l'agrandir, la pivoter ou la retirer.</p>
+      </section>
+      <aside aria-label="Assembler le PDF">
+        <p class="stat" id="stat"></p>
+        <label class="l">Titre du dossier<input class="field" id="title" maxlength="90"></label>
+        <label class="l">Nom, coordonnées ou référence (facultatif)<input class="field" id="sub" maxlength="110"></label>
+        <label class="l">Poids maximal accepté<select class="field" id="limit"><option value="0">Pas de limite</option><option value="1">1 Mo</option><option value="2">2 Mo</option><option value="3">3 Mo</option><option value="4">4 Mo</option><option value="5">5 Mo</option><option value="8">8 Mo</option><option value="10">10 Mo</option><option value="20">20 Mo</option></select></label>
+        <label class="chk"><input type="checkbox" id="toc">Page de sommaire</label>
+        <label class="chk"><input type="checkbox" id="num">Numéroter les pages</label>
+        <button class="btn" id="go">Assembler le PDF</button>
+        <div id="res" aria-live="polite"></div>
+        <p class="priv">Le dossier reste enregistré dans ce navigateur pour le compléter plus tard. Sur un ordinateur partagé, supprimez-le après usage depuis « Tous mes dossiers ».</p>
+      </aside>
+    </div>
+  </main>
+</div>
+<input type="file" id="file" multiple accept="application/pdf,.pdf,image/*" hidden>
+<dialog id="dlg" aria-label="Page"><div class="dh"><b id="dt"></b><button class="x" id="dprev" aria-label="Page précédente">‹</button><button class="x" id="dnext" aria-label="Page suivante">›</button><button class="x" id="dclose" aria-label="Fermer">✕</button></div><div class="dv" id="dv"></div><div class="db"><button class="btn2" id="drot">Pivoter ↻</button><button class="btn2" id="doff"></button><button class="btn2" id="dl">← Avancer</button><button class="btn2" id="dr">Reculer →</button><select class="field" id="dto" aria-label="Déplacer vers une autre pièce"></select><p class="hint" id="dnote" style="margin:0;flex:1 1 100%"></p></div></dialog>
+<dialog id="pwd" aria-label="Mot de passe" style="width:min(420px,94vw)"><form method="dialog"><p style="padding:16px 16px 0;margin:0 0 12px" id="pwt"></p><div class="pw"><input class="field" type="password" id="pwi" autocomplete="off" aria-label="Mot de passe"><button class="btn" value="ok">Ouvrir</button></div><div class="pw"><button class="btn2" value="">Ignorer ce fichier</button></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* ================= Outils binaires ================= */
+const latin=(b,s=0,e=b.length)=>{let r='';for(let i=s;i<e;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,Math.min(e,i+8192)));return r};
+const bytesOf=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
+const cat=(...a)=>{let n=0;for(const x of a)n+=x.length;const r=new Uint8Array(n);n=0;for(const x of a){r.set(x,n);n+=x.length}return r};
+class Grow{constructor(n=65536){this.b=new Uint8Array(n);this.n=0}need(k){if(this.n+k>this.b.length){const c=new Uint8Array(Math.max(this.b.length*2,this.n+k));c.set(this.b.subarray(0,this.n));this.b=c}}push(v){if(this.n>=this.b.length)this.need(1);this.b[this.n++]=v}add(a){this.need(a.length);this.b.set(a,this.n);this.n+=a.length}out(){return this.b.subarray(0,this.n)}}
+
+const inflate=(()=>{ // tolérant : rend ce qui a pu être lu
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const tree=l=>{let max=0;for(const x of l)if(x>max)max=x;max=max||1;const t=new Int32Array(1<<max).fill(-1);let code=0;for(let n=1;n<=max;n++){for(let s=0;s<l.length;s++)if(l[s]===n){let r=0;for(let i=0;i<n;i++)if(code>>i&1)r|=1<<(n-1-i);for(let j=r;j<1<<max;j+=1<<n)t[j]=s<<4|n;code++}code<<=1}return{t,max}};
+  let fl,fd;
+  return b=>{
+    let p=0;if(b.length>2&&(b[0]&15)===8&&(b[0]*256+b[1])%31===0)p=2;
+    const o=new Grow(Math.max(1024,b.length*4));let h=0,c=0;
+    const bits=n=>{while(c<n){if(p>=b.length+4)throw 0;h|=(b[p++]||0)<<c;c+=8}const v=h&(1<<n)-1;h>>>=n;c-=n;return v};
+    const sym=T=>{while(c<T.max){if(p>=b.length+4)throw 0;h|=(b[p++]||0)<<c;c+=8}const e=T.t[h&(1<<T.max)-1];if(e<0)throw 0;h>>>=e&15;c-=e&15;return e>>4};
+    try{for(let last=0;!last;){last=bits(1);const ty=bits(2);
+      if(ty===0){h=0;p-=c>>3;c=0;const n=b[p]|b[p+1]<<8;p+=4;o.add(b.subarray(p,p+n));p+=n;if(p>b.length)break;continue}
+      if(ty===3)break;let L,D;
+      if(ty===1){if(!fl){const a=new Uint8Array(288);a.fill(8,0,144);a.fill(9,144,256);a.fill(7,256,280);a.fill(8,280);fl=tree(a);fd=tree(new Uint8Array(30).fill(5))}L=fl;D=fd}
+      else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,cl=new Uint8Array(19);[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15].slice(0,nc).forEach(i=>cl[i]=bits(3));const C=tree(cl),a=new Uint8Array(nl+nd);
+        for(let i=0;i<nl+nd;){const s=sym(C);if(s<16)a[i++]=s;else{const v=s===16?a[i-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--&&i<nl+nd)a[i++]=v}}
+        L=tree(a.subarray(0,nl));D=tree(a.subarray(nl))}
+      for(;;){const s=sym(L);if(s<256)o.push(s);else if(s===256)break;else{const n=LB[s-257]+bits(LX[s-257]),d=sym(D),k=DB[d]+bits(DX[d]);o.need(n);const B=o.b;let q=o.n;if(k>q)throw 0;for(let i=0;i<n;i++,q++)B[q]=B[q-k];o.n=q}}
+    }}catch(e){if(e!==0)throw e}
+    return o.out()}})();
+
+/* ================= Chiffrement (PDF protégés) ================= */
+const md5=(()=>{const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0),S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+  return m=>{const n=m.length,N=(n+8>>6)+1<<6,b=new Uint8Array(N);b.set(m);b[n]=128;const dv=new DataView(b.buffer);dv.setUint32(N-8,n*8,true);let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
+    for(let o=0;o<N;o+=64){let a=a0,B=b0,c=c0,d=d0;for(let i=0;i<64;i++){let f,g;if(i<16){f=B&c|~B&d;g=i}else if(i<32){f=d&B|~d&c;g=(5*i+1)%16}else if(i<48){f=B^c^d;g=(3*i+5)%16}else{f=c^(B|~d);g=7*i%16}
+      f=f+a+K[i]+dv.getInt32(o+g*4,true)|0;a=d;d=c;c=B;const s=S[(i>>4)*4+i%4];B=B+(f<<s|f>>>32-s)|0}a0=a0+a|0;b0=b0+B|0;c0=c0+c|0;d0=d0+d|0}
+    const r=new Uint8Array(16),w=new DataView(r.buffer);[a0,b0,c0,d0].forEach((v,i)=>w.setInt32(i*4,v,true));return r}})();
+const rc4=(k,d)=>{const s=new Uint8Array(256);for(let i=0;i<256;i++)s[i]=i;for(let i=0,j=0;i<256;i++){j=j+s[i]+k[i%k.length]&255;const t=s[i];s[i]=s[j];s[j]=t}const r=new Uint8Array(d.length);for(let n=0,i=0,j=0;n<d.length;n++){i=i+1&255;j=j+s[i]&255;const t=s[i];s[i]=s[j];s[j]=t;r[n]=d[n]^s[s[i]+s[j]&255]}return r};
+const aesDec=(()=>{const S=new Uint8Array(256),I=new Uint8Array(256),x2=a=>(a<<1^(a&128?27:0))&255,mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;a=x2(a);b>>=1}return r};
+  for(let p=1,q=1,i=0;i<255;i++){p=p^x2(p);q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;const r=(v,n)=>(v<<n|v>>8-n)&255;S[p]=q^r(q,1)^r(q,2)^r(q,3)^r(q,4)^99}S[0]=99;for(let i=0;i<256;i++)I[S[i]]=i;
+  const T=[14,11,13,9].map(k=>Uint8Array.from({length:256},(_,i)=>mul(i,k))),[E,B,D,N]=T;
+  return(key,iv,d,pad=true)=>{const nk=key.length/4,nr=nk+6,w=new Uint8Array(16*(nr+1));w.set(key);for(let i=nk,rc=1;i<4*(nr+1);i++){let t=[w[i*4-4],w[i*4-3],w[i*4-2],w[i*4-1]];if(i%nk===0){t=[S[t[1]]^rc,S[t[2]],S[t[3]],S[t[0]]];rc=x2(rc)}else if(nk>6&&i%nk===4)t=t.map(v=>S[v]);for(let j=0;j<4;j++)w[i*4+j]=w[(i-nk)*4+j]^t[j]}
+    const n=d.length>>4<<4,o=new Uint8Array(n),s=new Uint8Array(16),t=new Uint8Array(16);let pv=iv,po=0;
+    for(let q=0;q<n;q+=16){for(let i=0;i<16;i++)s[i]=d[q+i]^w[nr*16+i];
+      for(let r=nr-1;r>=0;r--){for(let c=0;c<4;c++)for(let j=0;j<4;j++)t[(c+j&3)*4+j]=I[s[c*4+j]];for(let i=0;i<16;i++)t[i]^=w[r*16+i];
+        if(r)for(let c=0;c<16;c+=4){const a=t[c],b=t[c+1],e=t[c+2],f=t[c+3];s[c]=E[a]^B[b]^D[e]^N[f];s[c+1]=N[a]^E[b]^B[e]^D[f];s[c+2]=D[a]^N[b]^E[e]^B[f];s[c+3]=B[a]^D[b]^N[e]^E[f]}else s.set(t)}
+      for(let i=0;i<16;i++)o[q+i]=s[i]^pv[po+i];pv=d;po=q}
+    if(pad&&n){const k=o[n-1];if(k>0&&k<=16)return o.subarray(0,n-k)}return o}})();
+const sha=async(a,d)=>new Uint8Array(await crypto.subtle.digest(a,d));
+async function hashR6(pw,salt,R){let k=await sha('SHA-256',cat(pw,salt));if(R<6)return k;let e=[0];for(let i=0;i<64||e[e.length-1]>i-32;i++){const u=cat(pw,k),x=new Uint8Array(u.length*64);for(let j=0;j<64;j++)x.set(u,j*u.length);const ky=await crypto.subtle.importKey('raw',k.slice(0,16),'AES-CBC',false,['encrypt']);e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:k.slice(16,32)},ky,x)).subarray(0,x.length);let m=0;for(let j=0;j<16;j++)m+=e[j];k=await sha(['SHA-256','SHA-384','SHA-512'][m%3],e)}return k.slice(0,32)}
+
+/* ================= Lecture PDF ================= */
+class Name{constructor(n){this.n=n}}
+class Ref{constructor(n,g){this.num=n;this.gen=g}}
+class Str{constructor(b){this.b=b}}
+class Op{constructor(o){this.o=o}}
+class Stream{constructor(d,raw){this.d=d;this._r=raw;this.key=null}}
+const N=n=>new Name(n);
+const WS=new Uint8Array(256),DL=new Uint8Array(256);[0,9,10,12,13,32].forEach(c=>WS[c]=1);for(const c of '()<>[]{}/%')DL[c.charCodeAt(0)]=1;
+const EOFT=new Op('');
+class Lex{
+  constructor(b,p=0,doc=null){this.b=b;this.p=p;this.doc=doc}
+  ws(){const b=this.b;for(;this.p<b.length;){const c=b[this.p];if(WS[c])this.p++;else if(c===37)while(this.p<b.length&&b[this.p]!==10&&b[this.p]!==13)this.p++;else break}}
+  obj(){this.ws();const b=this.b;if(this.p>=b.length)return EOFT;const c=b[this.p];
+    if(c===47){this.p++;let s='';while(this.p<b.length&&!WS[b[this.p]]&&!DL[b[this.p]]){let ch=b[this.p++];if(ch===35){const h=parseInt(latin(b,this.p,this.p+2),16);if(!isNaN(h)){ch=h;this.p+=2}}s+=String.fromCharCode(ch)}return new Name(s)}
+    if(c===40)return this.str();
+    if(c===60){if(b[this.p+1]===60){this.p+=2;return this.dict()}this.p++;const o=[];let h=-1;while(this.p<b.length&&b[this.p]!==62){const v=parseInt(String.fromCharCode(b[this.p++]),16);if(isNaN(v))continue;if(h<0)h=v;else{o.push(h*16+v);h=-1}}this.p++;if(h>=0)o.push(h*16);return new Str(Uint8Array.from(o))}
+    if(c===91){this.p++;const a=[];for(;;){this.ws();if(this.p>=b.length)return a;if(b[this.p]===93){this.p++;return a}const v=this.obj();if(v instanceof Op){if(v===EOFT)return a;continue}a.push(v)}}
+    if(DL[c]){this.p++;return new Op(String.fromCharCode(c))}
+    const s=this.p;while(this.p<b.length&&!WS[b[this.p]]&&!DL[b[this.p]])this.p++;const t=latin(b,s,this.p);
+    if(c>=48&&c<=57||c===43||c===45||c===46){let v=parseFloat(t);if(isNaN(v))v=parseFloat(t.replace(/^-+/,'-'))||0;
+      if(this.doc&&/^\d+$/.test(t)){const q=this.p;this.ws();let e=this.p;while(b[e]>=48&&b[e]<=57)e++;if(e>this.p&&e-this.p<6){const g=+latin(b,this.p,e);this.p=e;this.ws();if(b[this.p]===82&&(this.p+1>=b.length||WS[b[this.p+1]]||DL[b[this.p+1]])){this.p++;return new Ref(v,g)}}this.p=q}return v}
+    return t==='true'?true:t==='false'?false:t==='null'?null:new Op(t)}
+  str(){const b=this.b,o=[];let d=1;this.p++;while(this.p<b.length){let c=b[this.p++];if(c===92){c=b[this.p++];const i='nrtbf'.indexOf(String.fromCharCode(c));if(i>=0)o.push([10,13,9,8,12][i]);else if(c>=48&&c<=55){let v=c-48;for(let k=0;k<2&&b[this.p]>=48&&b[this.p]<=55;k++)v=v*8+b[this.p++]-48;o.push(v&255)}else if(c===13){if(b[this.p]===10)this.p++}else if(c!==10)o.push(c)}else if(c===40){d++;o.push(c)}else if(c===41){if(!--d)break;o.push(c)}else o.push(c)}return new Str(Uint8Array.from(o))}
+  dict(){const m=new Map(),b=this.b;for(;;){this.ws();if(this.p>=b.length)return m;if(b[this.p]===62){this.p+=b[this.p+1]===62?2:1;return m}const k=this.obj();if(!(k instanceof Name)){if(k===EOFT||k instanceof Op&&k.o==='endobj')return m;continue}this.ws();if(b[this.p]===62){m.set(k.n,null);continue}const v=this.obj();m.set(k.n,v instanceof Op?null:v)}}
+}
+const PAD=bytesOf('\x28\xBF\x4E\x5E\x4E\x75\x8A\x41\x64\x00\x4E\x56\xFF\xFA\x01\x08\x2E\x2E\x00\xB6\xD0\x68\x3E\x80\x2F\x0C\xA9\xFE\x64\x53\x69\x7A');
+class NeedPassword extends Error{}
+class PDF{
+  static async open(b,pw=''){const d=new PDF();d.b=b;d.x=new Map();d.c=new Map();d.os=new Map();d.tr=new Map();d.pw=pw;
+    let ok=false;try{d.readXref();await d.crypt();d.findPages();ok=d.pages.length>0}catch(e){if(e instanceof NeedPassword)throw e}
+    if(!ok){d.x.clear();d.c.clear();d.os.clear();d.tr=new Map();d.cr=null;d.rebuild();await d.crypt();d.scanStreams();d.findPages()}
+    if(!d.pages.length)throw new Error('PDF illisible');
+    const af=d.get(d.root,'AcroForm');d.signed=false;d.lostForm=false;if(af instanceof Map){d.signed=!!((d.get(af,'SigFlags')||0)&1);d.lostForm=af.has('XFA')&&d.get(af,'NeedAppearances')===true}
+    return d}
+  readXref(){const t=latin(this.b,Math.max(0,this.b.length-2048)),i=t.lastIndexOf('startxref');if(i<0)throw Error('xref');let p=parseInt(t.slice(i+9));const h=latin(this.b,0,1024).indexOf('%PDF-');this.off=0;const seen=new Set(),todo=[p];
+    if(h>0){const l=new Lex(this.b,p);const o=l.obj();if(!(o instanceof Op&&o.o==='xref')&&typeof o!=='number')this.off=h}
+    while(todo.length){p=todo.shift();if(p==null||seen.has(p))continue;seen.add(p);const l=new Lex(this.b,p+this.off,this);const o=l.obj();let tr;
+      if(o instanceof Op&&o.o==='xref'){for(;;){const s=l.obj();if(s instanceof Op){if(s.o!=='trailer')throw Error('xref');break}let q=s;const n=l.obj();if(typeof n!=='number')throw Error('xref');
+          for(let k=0;k<n;k++,q++){l.doc=null;const a=l.obj(),g=l.obj(),f=l.obj();l.doc=this;if(!(f instanceof Op))throw Error('xref');if(f.o==='n'&&a>0&&!this.x.has(q))this.x.set(q,{t:1,o:a+this.off,g});else if(f.o==='f'&&!this.x.has(q))this.x.set(q,null)}}
+        tr=l.obj();if(!(tr instanceof Map))throw Error('trailer');if(tr.has('XRefStm'))todo.push(tr.get('XRefStm'))}
+      else if(typeof o==='number'){const s=this.at(p+this.off,null);if(!(s instanceof Stream))throw Error('xref');tr=s.d;const w=tr.get('W'),d=this.data(s),ix=tr.get('Index')||[0,tr.get('Size')];let q=0;const f=n=>{let v=0;while(n--)v=v*256+(d[q++]||0);return v};
+        for(let i=0;i<ix.length;i+=2)for(let k=0;k<ix[i+1]&&q<d.length;k++){const n=ix[i]+k,t=w[0]?f(w[0]):1,a=f(w[1]),g=f(w[2]);if(this.x.has(n))continue;this.x.set(n,t===1?{t:1,o:a+this.off,g}:t===2?{t:2,o:a,g}:null)}}
+      else throw Error('xref');
+      for(const[k,v]of tr)if(!this.tr.has(k))this.tr.set(k,v);if(tr.has('Prev'))todo.push(tr.get('Prev'))}}
+  rebuild(){const s=latin(this.b),re=/(\d+)[ \t\r\n]+(\d+)[ \t\r\n]+obj\b/g;let m;while(m=re.exec(s))this.x.set(+m[1],{t:1,o:m.index,g:+m[2]});const rt=/trailer/g;while(m=rt.exec(s)){const t=new Lex(this.b,m.index+7,this).obj();if(t instanceof Map)for(const[k,v]of t)this.tr.set(k,v)}
+    if(!this.tr.has('Root'))for(const n of[...this.x.keys()]){const o=this.ref(n);if(o instanceof Stream&&nm(o.d.get('Type'))==='XRef')for(const[k,v]of o.d)this.tr.set(k,v)}
+    this.c.clear()}
+  scanStreams(){for(const n of[...this.x.keys()]){const o=this.ref(n);if(o instanceof Stream&&nm(o.d.get('Type'))==='ObjStm'){const c=this.objstm(n);c.nums.forEach((k,i)=>{if(!this.x.has(k))this.x.set(k,{t:2,o:n,g:i})})}else if(o instanceof Map&&nm(o.get('Type'))==='Catalog'&&!this.tr.has('Root'))this.tr.set('Root',new Ref(n,0))}
+    if(!this.tr.has('Root'))for(const n of this.x.keys()){const o=this.ref(n);if(o instanceof Map&&nm(o.get('Type'))==='Catalog')this.tr.set('Root',new Ref(n,0))}}
+  at(o,num){const l=new Lex(this.b,o,this);l.doc=null;const n=l.obj(),g=l.obj(),k=l.obj();l.doc=this;if(typeof n!=='number'||!(k instanceof Op)||k.o.slice(0,3)!=='obj'||num!=null&&n!==num)throw Error('objet '+num);if(k.o.length>3)l.p-=k.o.length-3;
+    const v=l.obj();if(!(v instanceof Map))return v instanceof Op?null:this.decr(v,n,g);
+    l.ws();if(latin(this.b,l.p,l.p+6)!=='stream')return this.decr(v,n,g);
+    let p=l.p+6;if(this.b[p]===13)p++;if(this.b[p]===10)p++;let len=this.r(v.get('Length')),ok=false;
+    if(typeof len==='number'&&len>=0&&p+len<=this.b.length){const t=latin(this.b,p+len,Math.min(this.b.length,p+len+16));ok=/^\s*endstream/.test(t)}
+    if(!ok){let e=p;const B=this.b,E=[101,110,100,115,116,114,101,97,109];find:for(;e<B.length;e++){for(let i=0;i<9;i++)if(B[e+i]!==E[i])continue find;break}len=e-p;if(B[p+len-1]===10)len--;if(B[p+len-1]===13)len--}
+    const s=new Stream(this.decr(v,n,g),this.b.subarray(p,p+len));if(this.cr&&nm(v.get('Type'))!=='XRef')s.key=[n,g];return s}
+  decr(v,n,g){if(!this.cr)return v;const w=x=>{if(x instanceof Str)return new Str(this.dec(x.b,n,g,this.cr.str));if(Array.isArray(x))return x.map(w);if(x instanceof Map){const m=new Map();for(const[k,y]of x)m.set(k,w(y));return m}return x};return w(v)}
+  dec(b,n,g,m){if(m==='Identity')return b;const c=this.cr;if(m==='AESV3')return b.length<16?b:aesDec(c.key,b.subarray(0,16),b.subarray(16));let k=cat(c.key,[n&255,n>>8&255,n>>16&255,g&255,g>>8&255],m==='AESV2'?[115,65,108,84]:[]);k=md5(k).subarray(0,Math.min(16,c.key.length+5));return m==='AESV2'?(b.length<16?b:aesDec(k,b.subarray(0,16),b.subarray(16))):rc4(k,b)}
+  async crypt(){if(!this.tr.get('Encrypt'))return;const e=this.r(this.tr.get('Encrypt'));if(!(e instanceof Map))return;const g=k=>this.r(e.get(k)),V=g('V')||0,R=g('R')||2,O=g('O').b,U=g('U').b,pw8=new TextEncoder().encode(this.pw).subarray(0,127);
+    if(nm(g('Filter'))!=='Standard')throw Error('Protection non prise en charge');let key,m='V2',ms='V2';
+    if(V>=4){const cf=g('CF'),f=n=>{n=nm(g(n))||'Identity';if(n==='Identity')return n;const c=this.r(this.r(cf).get(n));const x=nm(this.r(c.get('CFM')));return x==='None'?'Identity':x};m=f('StmF');ms=f('StrF')}
+    if(R>=5){const v=await hashR6(pw8,U.subarray(32,40),R);if(!v.every((x,i)=>x===U[i]))throw new NeedPassword();key=aesDec(await hashR6(pw8,U.subarray(40,48),R),new Uint8Array(16),g('UE').b.subarray(0,32),false)}
+    else{const n=R===2?5:V===4?16:(g('Length')||40)/8,P=g('P')|0,id=this.r(this.tr.get('ID')),i0=id&&id[0]?this.r(id[0]).b:new Uint8Array(0),p=cat(bytesOf([...this.pw].map(c=>c.charCodeAt(0)<256?c:'?').join('')),PAD).subarray(0,32);
+      key=md5(cat(p,O.subarray(0,32),[P&255,P>>8&255,P>>16&255,P>>24&255],i0,R>=4&&g('EncryptMetadata')===false?[255,255,255,255]:[]));if(R>=3)for(let i=0;i<50;i++)key=md5(key.subarray(0,n));key=key.slice(0,n);
+      let t;if(R===2)t=rc4(key,PAD);else{t=rc4(key,md5(cat(PAD,i0)));for(let i=1;i<20;i++)t=rc4(key.map(x=>x^i),t)}
+      if(!t.subarray(0,16).every((x,i)=>x===U[i]))throw new NeedPassword()}
+    const er=this.tr.get('Encrypt');this.c.clear();this.os.clear();if(er instanceof Ref)this.c.set(er.num,e);this.cr={key,stm:m,str:ms}}
+  objstm(n){if(this.os.has(n))return this.os.get(n);const s=this.ref(n),d=this.data(s),l=new Lex(d,0),c=this.r(s.d.get('N')),f=this.r(s.d.get('First')),nums=[],off=[];for(let i=0;i<c;i++){nums.push(l.obj());off.push(l.obj()+f)}const r={d,nums,off};this.os.set(n,r);return r}
+  ref(n){if(this.c.has(n))return this.c.get(n);const e=this.x.get(n);let v=null;this.c.set(n,null);if(e)try{if(e.t===1)v=this.at(e.o,n);else{const s=this.objstm(e.o);let i=s.nums[e.g]===n?e.g:s.nums.indexOf(n);if(i>=0)v=new Lex(s.d,s.off[i],this).obj();if(v instanceof Op)v=null}}catch(x){if(!this.pages)throw x;v=null}this.c.set(n,v);return v}
+  r(v){for(let i=0;v instanceof Ref&&i<20;i++)v=this.ref(v.num);return v===undefined?null:v}
+  get(d,k){d=this.r(d);if(d instanceof Stream)d=d.d;return d instanceof Map?this.r(d.get(k)):null}
+  raw(s){if(s.key){s._r=this.dec(s._r,s.key[0],s.key[1],this.cr.stm);s.key=null}return s._r}
+  filters(s){let f=this.r(s.d.get('Filter')),p=this.r(s.d.get('DecodeParms'));f=f?Array.isArray(f)?f.map(x=>nm(this.r(x))):[nm(f)]:[];p=Array.isArray(p)?p.map(x=>this.r(x)):[p];return f.map((n,i)=>({n,p:p[i]}))}
+  data(s,stop){let d=this.raw(s);for(const{n,p}of this.filters(s)){if(stop&&stop.includes(n))return d;
+      if(n==='FlateDecode'||n==='Fl')d=this.pred(inflate(d),p);else if(n==='LZWDecode'||n==='LZW')d=this.pred(lzw(d,this.get(p,'EarlyChange')??1),p);else if(n==='ASCII85Decode'||n==='A85')d=a85(d);else if(n==='ASCIIHexDecode'||n==='AHx')d=new Lex(cat([60],d)).obj().b;else if(n==='RunLengthDecode'||n==='RL'){const o=new Grow();for(let i=0;i<d.length;){const c=d[i++];if(c===128)break;if(c<128){o.add(d.subarray(i,i+c+1));i+=c+1}else{for(let k=257-c;k--;)o.push(d[i]);i++}}d=o.out()}else if(n!=='Crypt')throw Error('filtre '+n)}return d}
+  pred(d,p){const P=this.get(p,'Predictor')||1;if(P<2)return d;const col=this.get(p,'Columns')||1,cl=this.get(p,'Colors')||1,bpc=this.get(p,'BitsPerComponent')||8,bp=Math.max(1,cl*bpc>>3),w=col*cl*bpc+7>>3;
+    if(P===2){if(bpc===8){d=d.slice();for(let r=0;r+w<=d.length;r+=w)for(let i=bp;i<w;i++)d[r+i]+=d[r+i-bp]}return d}
+    const n=Math.ceil(d.length/(w+1)),o=new Uint8Array(n*w);for(let r=0;r<n;r++){const f=d[r*(w+1)],s=r*(w+1)+1,q=r*w;for(let i=0;i<w;i++){const a=i>=bp?o[q+i-bp]:0,b=r?o[q+i-w]:0,c=r&&i>=bp?o[q+i-w-bp]:0;let v=d[s+i]||0;if(f===1)v+=a;else if(f===2)v+=b;else if(f===3)v+=a+b>>1;else if(f===4){const t=a+b-c,x=Math.abs(t-a),y=Math.abs(t-b),z=Math.abs(t-c);v+=x<=y&&x<=z?a:y<=z?b:c}o[q+i]=v}}return o}
+  findPages(){const root=this.r(this.tr.get('Root'));if(!(root instanceof Map))throw Error('Root');this.root=root;const out=[],seen=new Set(),go=(rf,inh)=>{if(rf instanceof Ref){if(seen.has(rf.num))return;seen.add(rf.num)}const d=this.r(rf);if(!(d instanceof Map))return;const h={...inh};for(const k of['Resources','MediaBox','CropBox','Rotate'])if(d.get(k)!=null)h[k]=d.get(k);const kids=this.r(d.get('Kids'));if(Array.isArray(kids)&&nm(d.get('Type'))!=='Page')for(const k of kids)go(k,h);else if(d.has('Contents')||nm(d.get('Type'))==='Page')out.push({num:rf instanceof Ref?rf.num:-1,d,h})};
+    go(root.get('Pages'),{});const box=v=>{v=this.r(v);if(!Array.isArray(v)||v.length<4)return null;v=v.map(x=>+this.r(x)||0);v=[Math.min(v[0],v[2]),Math.min(v[1],v[3]),Math.max(v[0],v[2]),Math.max(v[1],v[3])];return v[2]-v[0]>1&&v[3]-v[1]>1?v:null};
+    this.pages=out.map(p=>{const m=box(p.h.MediaBox)||[0,0,612,792],c=box(p.h.CropBox)||m;let b=[Math.max(m[0],c[0]),Math.max(m[1],c[1]),Math.min(m[2],c[2]),Math.min(m[3],c[3])];if(b[2]-b[0]<1||b[3]-b[1]<1)b=m;return{...p,media:m,box:b,rot:(((+this.r(p.h.Rotate)||0)%360)+360)%360}})}
+  content(p){let c=this.r(p.d.get('Contents'));c=c instanceof Stream?[c]:Array.isArray(c)?c.map(x=>this.r(x)).filter(x=>x instanceof Stream):[];const a=[];for(const s of c){a.push(this.data(s),[10])}return cat(...a)}
+}
+const nm=v=>v instanceof Name?v.n:null;
+function a85(d){const o=[];let t=[],i=0;for(;i<d.length;i++){const c=d[i];if(WS[c])continue;if(c===126)break;if(c===122&&!t.length){o.push(0,0,0,0);continue}t.push(c-33);if(t.length===5){let v=0;for(const x of t)v=v*85+x;o.push(v/16777216&255,v>>>16&255,v>>>8&255,v&255);t=[]}}if(t.length>1){const n=t.length-1;while(t.length<5)t.push(84);let v=0;for(const x of t)v=v*85+x;o.push(...[v/16777216&255,v>>>16&255,v>>>8&255].slice(0,n))}return Uint8Array.from(o)}
+function lzw(d,early){const o=new Grow();let t=[],w=9,h=0,c=0,prev=null;const rs=()=>{t=[];for(let i=0;i<256;i++)t.push([i]);t.push(null,null);w=9;prev=null};rs();for(let i=0;i<d.length||c>=w;){while(c<w&&i<d.length){h=(h<<8|d[i++])&0xffffff;c+=8}if(c<w)break;const k=h>>c-w&(1<<w)-1;c-=w;if(k===256){rs();continue}if(k===257)break;let e=t[k];if(!e){if(!prev)break;e=prev.concat(prev[0])}o.add(e);if(prev&&t.length<4096)t.push(prev.concat(e[0]));prev=e;const n=t.length+early+(0);w=n>=2048?12:n>=1024?11:n>=512?10:9}return o.out()}
+
+/* ================= Images d'un PDF ================= */
+const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+function csInfo(doc,cs,res,depth=0){cs=doc.r(cs);if(depth>5)return null;if(cs instanceof Name){const n=cs.n;if(n==='DeviceRGB'||n==='RGB'||n==='CalRGB')return{n:3,t:'rgb'};if(n==='DeviceGray'||n==='G'||n==='CalGray')return{n:1,t:'gray'};if(n==='DeviceCMYK'||n==='CMYK')return{n:4,t:'cmyk'};const r=res&&doc.get(doc.get(res,'ColorSpace'),n);return r?csInfo(doc,r,res,depth+1):null}
+  if(Array.isArray(cs)){const n=nm(doc.r(cs[0]));if(n==='ICCBased'){const k=doc.get(cs[1],'N');return{n:k,t:k===1?'gray':k===4?'cmyk':'rgb',icc:1}}if(n==='CalRGB')return{n:3,t:'rgb'};if(n==='CalGray')return{n:1,t:'gray'};if(n==='Indexed'||n==='I'){const b=csInfo(doc,cs[1],res,depth+1);let l=doc.r(cs[3]);l=l instanceof Stream?doc.data(l):l&&l.b;return b&&l?{n:1,t:'idx',b,l}:null}if(n==='Separation')return{n:1,t:'sep'};if(n==='Lab')return{n:3,t:'lab'};if(n==='DeviceN')return{n:doc.r(cs[1]).length,t:'sep'}}return null}
+const cmyk=(c,m,y,k)=>[255*(1-c)*(1-k),255*(1-m)*(1-k),255*(1-y)*(1-k)];
+async function decodeImage(doc,s,res,fill){ // -> canvas, ou null si le format n'est pas affichable ici
+  const g=(a,b)=>doc.r(s.d.get(a)??s.d.get(b)),w=g('Width','W'),h=g('Height','H');if(!(w>0&&h>0)||w*h>6e7)return null;const fs=doc.filters(s),last=fs.length?fs[fs.length-1].n:'';const mask=g('ImageMask','IM')===true;
+  let c;
+  if(/^(DCTDecode|DCT|JPXDecode)$/.test(last)){const d=doc.data(s,[last]);try{const bm=await createImageBitmap(new Blob([d],{type:last==='JPXDecode'?'image/jp2':'image/jpeg'}),{imageOrientation:'none'});c=mkCanvas(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);bm.close()}catch(e){return null}}
+  else{if(/CCITT|JBIG2|CCF/.test(last))return null;const d=doc.data(s),bpc=mask?1:g('BitsPerComponent','BPC')||8,cs=mask?{n:1,t:'gray'}:csInfo(doc,s.d.get('ColorSpace')??s.d.get('CS'),res);if(!cs)return null;const dec=g('Decode','D'),inv=Array.isArray(dec)&&doc.r(dec[0])>doc.r(dec[1]);
+    c=mkCanvas(w,h);const x=c.getContext('2d'),im=x.createImageData(w,h),o=im.data,row=w*cs.n*bpc+7>>3,mx=(1<<bpc)-1,v=[0,0,0,0];
+    for(let y=0,q=0;y<h;y++){let bp=y*row*8;for(let i=0;i<w;i++,q+=4){for(let k=0;k<cs.n;k++){let z;if(bpc===8)z=d[bp>>3];else if(bpc===16)z=d[bp>>3]*257;else z=d[bp>>3]>>8-bpc-(bp&7)&mx;bp+=bpc;if(k<4)v[k]=inv?mx-(z||0):z||0}
+        let R,G,B;if(mask){o[q]=fill[0];o[q+1]=fill[1];o[q+2]=fill[2];o[q+3]=v[0]?0:255;continue}
+        if(cs.t==='idx'){const b=cs.b.n,p=v[0]*b,l=cs.l;if(b===3){R=l[p];G=l[p+1];B=l[p+2]}else if(b===1)R=G=B=l[p];else[R,G,B]=cmyk(l[p]/255,l[p+1]/255,l[p+2]/255,l[p+3]/255)}
+        else if(cs.t==='gray')R=G=B=v[0]*255/mx;else if(cs.t==='sep')R=G=B=255-v[0]*255/mx;else if(cs.t==='cmyk')[R,G,B]=cmyk(v[0]/mx,v[1]/mx,v[2]/mx,v[3]/mx);else{R=v[0]*255/mx;G=v[1]*255/mx;B=v[2]*255/mx}
+        o[q]=R;o[q+1]=G;o[q+2]=B;o[q+3]=255}}x.putImageData(im,0,0)}
+  const sm=doc.r(s.d.get('SMask'));if(sm instanceof Stream){const m=await decodeImage(doc,sm,res,fill);if(m){const x=c.getContext('2d'),t=mkCanvas(c.width,c.height),tx=t.getContext('2d');tx.drawImage(m,0,0,t.width,t.height);const a=x.getImageData(0,0,c.width,c.height),b=tx.getImageData(0,0,t.width,t.height).data;for(let i=0;i<b.length;i+=4)a.data[i+3]=b[i];x.putImageData(a,0,0)}}
+  return c}
+
+/* ================= Aperçu simplifié d'une page ================= */
+const mm=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+const toUser=(b,r)=>r===90?[0,1,-1,0,b[2],b[1]]:r===180?[-1,0,0,-1,b[2],b[3]]:r===270?[0,-1,1,0,b[0],b[3]]:[1,0,0,1,b[0],b[1]];
+const inv=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9;return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d]};
+const W1252='€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ';
+const win=c=>c>=128&&c<160?W1252[c-128]:String.fromCharCode(c);
+const ACC={grave:'\u0300',acute:'\u0301',circumflex:'\u0302',tilde:'\u0303',dieresis:'\u0308',cedilla:'\u0327',ring:'\u030a',caron:'\u030c'};
+const GN={space:' ',exclam:'!',quotedbl:'"',numbersign:'#',dollar:'$',percent:'%',ampersand:'&',quotesingle:"'",quoteright:'’',quoteleft:'‘',parenleft:'(',parenright:')',asterisk:'*',plus:'+',comma:',',hyphen:'-',minus:'−',period:'.',slash:'/',zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',colon:':',semicolon:';',less:'<',equal:'=',greater:'>',question:'?',at:'@',bracketleft:'[',bracketright:']',underscore:'_',bar:'|',braceleft:'{',braceright:'}',degree:'°',Euro:'€',euro:'€',endash:'–',emdash:'—',bullet:'•',ellipsis:'…',guillemotleft:'«',guillemotright:'»',quotedblleft:'“',quotedblright:'”',oe:'œ',OE:'Œ',ae:'æ',AE:'Æ',fi:'fi',fl:'fl',ff:'ff',section:'§',copyright:'©',registered:'®',periodcentered:'·',onehalf:'½',twosuperior:'²',threesuperior:'³',nbspace:' '};
+function glyph(n){if(!n||n==='.notdef')return'';if(n.length===1)return n;if(GN[n])return GN[n];let m=/^uni([0-9A-F]{4})/i.exec(n)||/^u([0-9A-F]{4,6})$/i.exec(n);if(m)return String.fromCodePoint(parseInt(m[1],16));m=/^([A-Za-z])(grave|acute|circumflex|tilde|dieresis|cedilla|ring|caron)$/.exec(n);if(m)return(m[1]+ACC[m[2]]).normalize('NFC');return''}
+function cmap(b){const m=new Map(),l=new Lex(b);let st=[],o;const n=s=>{let v=0;for(const x of s.b)v=v*256+x;return v},u=s=>{let r='';for(let i=0;i+1<s.b.length;i+=2)r+=String.fromCharCode(s.b[i]*256+s.b[i+1]);return s.b.length===1?String.fromCharCode(s.b[0]):r};
+  while((o=l.obj())!==EOFT){if(!(o instanceof Op)){st.push(o);continue}if(o.o==='endbfchar')for(let i=0;i+1<st.length;i+=2){if(st[i]instanceof Str&&st[i+1]instanceof Str)m.set(n(st[i]),u(st[i+1]))}else if(o.o==='endbfrange')for(let i=0;i+2<st.length;i+=3){const a=n(st[i]),z=Math.min(n(st[i+1]),a+65535),d=st[i+2];for(let c=a;c<=z;c++){if(Array.isArray(d)){if(d[c-a])m.set(c,u(d[c-a]))}else{const s=u(d);m.set(c,s.slice(0,-1)+String.fromCharCode(s.charCodeAt(s.length-1)+c-a))}}}st=[]}return m}
+function loadFont(doc,f){f=doc.r(f);if(!(f instanceof Map))return null;if(f._f)return f._f;const t=nm(doc.get(f,'Subtype')),base=nm(doc.get(f,'BaseFont'))||'',F={two:t==='Type0',t3:t==='Type3',w:new Map(),dw:500,u:null,dif:new Map()};
+  F.css=(/bold|black|heavy|demi|semi/i.test(base)?'bold ':'')+(/ital|obliq/i.test(base)?'italic ':'')+'1px '+(/cour|mono|consol/i.test(base)?'"Courier New",monospace':/times|serif|roman|garamond|georgia|cambria|minion|book/i.test(base)&&!/sans/i.test(base)?'"Times New Roman",Times,serif':'Arial,Helvetica,sans-serif');
+  const tu=doc.r(f.get('ToUnicode'));if(tu instanceof Stream)try{F.u=cmap(doc.data(tu))}catch(e){}
+  if(F.two){const d=doc.r((doc.r(f.get('DescendantFonts'))||[])[0]);F.dw=doc.get(d,'DW')??1000;const w=doc.get(d,'W')||[];for(let i=0;i<w.length;){const a=doc.r(w[i]),b=doc.r(w[i+1]);if(Array.isArray(b)){b.forEach((x,k)=>F.w.set(a+k,doc.r(x)));i+=2}else{const v=doc.r(w[i+2]);for(let c=a;c<=b&&c-a<65536;c++)F.w.set(c,v);i+=3}}}
+  else{const fc=doc.get(f,'FirstChar')||0;const w=doc.get(f,'Widths');if(w)w.forEach((x,i)=>F.w.set(fc+i,doc.r(x)));else F.auto=true;const e=doc.get(f,'Encoding');const df=doc.get(e,'Differences');if(df){let c=0;for(let x of df){x=doc.r(x);if(typeof x==='number')c=x;else if(x instanceof Name)F.dif.set(c++,glyph(x.n))}}F.sc=F.t3?(doc.r(doc.get(f,'FontMatrix')[0])||.001):.001}
+  f._f=F;return F}
+async function renderPage(doc,p,rot,maxW,maxH,textOnly){
+  const R=(p.rot+rot)%360,b=p.box,bw=b[2]-b[0],bh=b[3]-b[1],vw=R%180?bh:bw,vh=R%180?bw:bh,sc=Math.min(maxW/vw,maxH/vh),cv=mkCanvas(vw*sc,vh*sc),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  const base=mm(inv(toUser(b,R)),[sc,0,0,-sc,0,vh*sc]);const text=[];let missing=false,ops=0,t0=performance.now();
+  const rgb=a=>'rgb('+a.map(v=>Math.max(0,Math.min(255,Math.round(v)))).join()+')';
+  const col=(st,res,cs)=>{const v=st.filter(z=>typeof z==='number');const c=cs?csInfo(doc,cs,res):null;if(c&&c.t==='sep'&&v.length)return[1,1,1].map(()=>255*(1-v[0]*.8));if(c&&c.t==='idx'&&c.b.n===3)return[...c.l.subarray(v[0]*3,v[0]*3+3)];if(v.length===1)return[v[0]*255,v[0]*255,v[0]*255];if(v.length===3)return v.map(z=>z*255);if(v.length===4)return cmyk(...v);return[190,200,205]};
+  async function run(data,res,ctm,depth,g0){
+    const l=new Lex(data);let st=[],o,g={m:ctm,f:[0,0,0],s:[0,0,0],lw:1,fa:1,sa:1,F:null,fs:1,tc:0,tw:0,tz:1,tl:0,ts:0,tr:0,...g0},stack=[],path=new Path2D(),cur=[0,0],clip=0,tm=[1,0,0,1,0,0],tlm=tm;x.save();
+    const P=(a,c)=>[a*g.m[0]+c*g.m[2]+g.m[4],a*g.m[1]+c*g.m[3]+g.m[5]];
+    const show=s=>{const F=g.F;if(!F){return}const by=s.b,two=F.two;x.font=F.css;x.fillStyle=rgb(g.f);x.globalAlpha=g.fa;
+      for(let i=0;i<by.length;i+=two?2:1){const c=two?by[i]*256+(by[i+1]||0):by[i];let u=F.u&&F.u.get(c);if(u==null)u=two?null:F.dif.has(c)?F.dif.get(c):F.t3?null:win(c);let w=F.w.get(c);if(w==null)w=F.auto&&u?x.measureText(u).width*1000:F.dw;w*=two?.001:F.sc;
+        if(u)text.push(u);
+        if(!textOnly&&g.tr!==3&&g.tr!==7){const M=mm([g.fs*g.tz,0,0,g.fs,0,g.ts],mm(tm,g.m));if(u&&u.trim()){x.setTransform(M[0],M[1],-M[2],-M[3],M[4],M[5]);x.fillText(u,0,0)}else if(u==null){x.setTransform(...M);x.globalAlpha=g.fa*.45;x.fillRect(.05*w,0,w*.8,.45);x.globalAlpha=g.fa}}
+        const ad=(w*g.fs+g.tc+(!two&&c===32?g.tw:0))*g.tz;tm=mm([1,0,0,1,ad,0],tm)}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1};
+    const paint=(f,s,eo)=>{if(!textOnly){if(f){x.fillStyle=rgb(g.f);x.globalAlpha=g.fa;x.fill(path,eo?'evenodd':'nonzero')}if(s){x.strokeStyle=rgb(g.s);x.globalAlpha=g.sa;x.lineWidth=Math.max(.5,g.lw*Math.sqrt(Math.abs(g.m[0]*g.m[3]-g.m[1]*g.m[2])));x.stroke(path)}x.globalAlpha=1;if(clip)x.clip(path,clip===2?'evenodd':'nonzero')}clip=0;path=new Path2D()};
+    const img=async s=>{if(textOnly)return;const c=await decodeImage(doc,s,res,g.f).catch(()=>null);x.save();x.setTransform(...mm([1,0,0,1,0,0],g.m));x.globalAlpha=g.fa;if(c){x.imageSmoothingQuality='high';x.transform(1/c.width,0,0,-1/c.height,0,1);x.drawImage(c,0,0)}else{missing=true;x.fillStyle='#c9d4da';x.fillRect(0,0,1,1)}x.restore()};
+    const nl=(a,c)=>{tlm=mm([1,0,0,1,a,c],tlm);tm=tlm;text.push(' ')};
+    while((o=l.obj())!==EOFT){if(!(o instanceof Op)){st.push(o);if(st.length>200)st.shift();continue}
+      if(++ops%4000===0&&performance.now()-t0>6000){missing=true;break}
+      const a=st;st=[];const[A,B,C,D,E,G]=a;
+      switch(o.o){
+        case'q':stack.push({...g});x.save();break;
+        case'Q':if(stack.length){g=stack.pop();x.restore()}break;
+        case'cm':if(a.length>=6)g.m=mm(a,g.m);break;
+        case'w':g.lw=A;break;
+        case'm':cur=[A,B];path.moveTo(...P(A,B));break;
+        case'l':cur=[A,B];path.lineTo(...P(A,B));break;
+        case'c':path.bezierCurveTo(...P(A,B),...P(C,D),...P(E,G));cur=[E,G];break;
+        case'v':path.bezierCurveTo(...P(...cur),...P(A,B),...P(C,D));cur=[C,D];break;
+        case'y':path.bezierCurveTo(...P(A,B),...P(C,D),...P(C,D));cur=[C,D];break;
+        case'h':path.closePath();break;
+        case're':path.moveTo(...P(A,B));path.lineTo(...P(A+C,B));path.lineTo(...P(A+C,B+D));path.lineTo(...P(A,B+D));path.closePath();cur=[A,B];break;
+        case'f':case'F':paint(1,0);break;case'f*':paint(1,0,1);break;case'S':paint(0,1);break;case's':path.closePath();paint(0,1);break;
+        case'B':paint(1,1);break;case'B*':paint(1,1,1);break;case'b':path.closePath();paint(1,1);break;case'b*':path.closePath();paint(1,1,1);break;case'n':paint(0,0);break;
+        case'W':clip=1;break;case'W*':clip=2;break;
+        case'g':case'rg':case'k':g.f=col(a);g.cf=null;break;case'G':case'RG':case'K':g.s=col(a);g.cs=null;break;
+        case'cs':g.cf=A;g.f=[0,0,0];break;case'CS':g.cs=A;g.s=[0,0,0];break;
+        case'sc':case'scn':g.f=col(a,res,g.cf);break;case'SC':case'SCN':g.s=col(a,res,g.cs);break;
+        case'gs':{const e=doc.get(doc.get(res,'ExtGState'),nm(A));if(e instanceof Map){const u=doc.get(e,'ca'),v=doc.get(e,'CA');if(u!=null)g.fa=u;if(v!=null)g.sa=v}break}
+        case'BT':tm=tlm=[1,0,0,1,0,0];text.push(' ');break;
+        case'Tf':g.F=loadFont(doc,doc.get(doc.get(res,'Font'),nm(A)));g.fs=B;break;
+        case'Tc':g.tc=A;break;case'Tw':g.tw=A;break;case'Tz':g.tz=A/100;break;case'TL':g.tl=A;break;case'Ts':g.ts=A;break;case'Tr':g.tr=A;break;
+        case'Td':nl(A,B);break;case'TD':g.tl=-B;nl(A,B);break;case'Tm':if(a.length>=6){tm=tlm=a.slice(0,6);text.push(' ')}break;case'T*':nl(0,-g.tl);break;
+        case'Tj':if(A instanceof Str)show(A);break;case"'":nl(0,-g.tl);if(A instanceof Str)show(A);break;case'"':g.tw=A;g.tc=B;nl(0,-g.tl);if(C instanceof Str)show(C);break;
+        case'TJ':for(const v of A||[])if(v instanceof Str)show(v);else if(typeof v==='number')tm=mm([1,0,0,1,-v/1000*g.fs*g.tz,0],tm);break;
+        case'Do':{const s=doc.get(doc.get(res,'XObject'),nm(A));if(!(s instanceof Stream))break;if(nm(doc.r(s.d.get('Subtype')))==='Image')await img(s);else if(depth<8)await form(s,res,g,depth);break}
+        case'BI':{const d=new Map();let k;while((k=l.obj())instanceof Name){const v=l.obj();d.set({F:'Filter',DP:'DecodeParms'}[k.n]||k.n,v)}const q=l.p+1;let e=q;while(e<data.length&&!(data[e]===69&&data[e+1]===73&&WS[data[e-1]]&&(e+2>=data.length||WS[data[e+2]])))e++;l.p=e+2;await img(new Stream(d,data.subarray(q,e-1)));break}
+      }}
+    while(stack.length){stack.pop();x.restore()}x.restore()}
+  async function form(s,res,g,depth){const m=(doc.r(s.d.get('Matrix'))||[1,0,0,1,0,0]).map(v=>doc.r(v)),bb=doc.r(s.d.get('BBox')),M=mm(m,g.m);x.save();if(bb&&!textOnly){const[p0,p1,p2,p3]=bb.map(v=>doc.r(v)),q=new Path2D(),T=(a,c)=>[a*M[0]+c*M[2]+M[4],a*M[1]+c*M[3]+M[5]];q.moveTo(...T(p0,p1));q.lineTo(...T(p2,p1));q.lineTo(...T(p2,p3));q.lineTo(...T(p0,p3));q.closePath();x.clip(q)}
+    await run(doc.data(s),s.d.get('Resources')??res,M,depth+1,{...g,m:M});x.restore()}
+  try{await run(doc.content(p),p.h.Resources,base,0,{});
+    if(!textOnly)for(const an of annots(doc,p)){if(an.ap)await form(an.ap,null,{m:mm(an.m,base),f:[0,0,0],s:[0,0,0],lw:1,fa:1,sa:1,fs:1,tc:0,tw:0,tz:1,tl:0,ts:0,tr:0},0)}
+  }catch(e){missing=true}
+  return{canvas:cv,text:text.join(''),missing}}
+function annots(doc,p){const out=[];for(const rf of doc.r(p.d.get('Annots'))||[]){const a=doc.r(rf);if(!(a instanceof Map))continue;const t=nm(doc.get(a,'Subtype')),f=doc.get(a,'F')||0;let ap=doc.get(doc.get(a,'AP'),'N');if(ap instanceof Map)ap=doc.get(ap,nm(doc.get(a,'AS'))||'Off');const r=(doc.get(a,'Rect')||[]).map(v=>doc.r(v)),o={rf,a,t,ap:null};
+    if(ap instanceof Stream&&!(f&2)&&!(f&32)&&t!=='Popup'&&r.length===4){const bb=(doc.r(ap.d.get('BBox'))||[0,0,1,1]).map(v=>doc.r(v)),m=(doc.r(ap.d.get('Matrix'))||[1,0,0,1,0,0]).map(v=>doc.r(v)),xs=[],ys=[];for(const[u,v]of[[0,1],[2,1],[0,3],[2,3]]){xs.push(bb[u]*m[0]+bb[v]*m[2]+m[4]);ys.push(bb[u]*m[1]+bb[v]*m[3]+m[5])}const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,rx=Math.min(r[0],r[2]),ry=Math.min(r[1],r[3]),sx=w?Math.abs(r[2]-r[0])/w:1,sy=h?Math.abs(r[3]-r[1])/h:1;if(w>0&&h>0){o.ap=ap;o.apRef=ap;o.m=[sx,0,0,sy,rx-x0*sx,ry-y0*sy]}}out.push(o)}return out}
+
+/* ================= Écriture PDF ================= */
+const HW='278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584'.split(',').map(Number);
+const HB='278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584'.split(',').map(Number);
+const enc=s=>{const o=[];for(const c of s.normalize('NFC').replace(/[\u00a0\u202f\u2009]/g,' ')){const k=c.codePointAt(0),i=W1252.indexOf(c);if(k<128||k>=160&&k<256)o.push(k<32?32:k);else if(i>=0&&k)o.push(128+i);else{const d=c.normalize('NFD').charCodeAt(0);o.push(d>=32&&d<127?d:63)}}return Uint8Array.from(o)};
+const tw=(s,z,bold)=>{let w=0;for(const c of enc(s)){const u=win(c),k=u.normalize('NFD').charCodeAt(0);w+=k>=32&&k<127?(bold?HB:HW)[k-32]:u==='œ'?944:u==='Œ'?1000:u==='—'||u==='…'?1000:u==='’'||u==='‘'?(bold?278:222):u==='•'?350:u==='·'?278:556}return w*z/1000};
+const hex=b=>{let s='';for(const x of b)s+=(x<16?'0':'')+x.toString(16);return s};
+const uni=s=>{const o=[254,255];for(let i=0;i<s.length;i++)o.push(s.charCodeAt(i)>>8,s.charCodeAt(i)&255);return new Str(Uint8Array.from(o))};
+const nf=v=>Number.isInteger(v)?String(v):(+v.toFixed(5)).toString().includes('e')?v.toFixed(8):String(+v.toFixed(5));
+const D=o=>new Map(Object.entries(o));
+class Out{constructor(){this.o=[null];this.imgs=[]}
+  alloc(v=null){this.o.push(v);return new Ref(this.o.length-1,0)}
+  set(r,v){this.o[r.num]=v}
+  ser(v){if(v==null)return'null';if(typeof v==='number')return isFinite(v)?nf(v):'0';if(typeof v==='boolean')return String(v);if(v instanceof Ref)return v.num+' 0 R';if(v instanceof Name)return'/'+v.n.replace(/[^!"$&'*+,\-.0-9:;=?@A-Z\\^_`a-z|~]/g,c=>'#'+c.charCodeAt(0).toString(16).padStart(2,'0'));if(v instanceof Str)return'<'+hex(v.b)+'>';if(Array.isArray(v))return'['+v.map(x=>this.ser(x)).join(' ')+']';if(v instanceof Map){let s='<<';for(const[k,x]of v)s+=this.ser(new Name(k))+' '+this.ser(x);return s+'>>'}return'null'}
+  build(root,info){const parts=[bytesOf('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n')],off=[];let n=parts[0].length;const add=p=>{parts.push(p);n+=p.length};
+    for(let i=1;i<this.o.length;i++){off[i]=n;const v=this.o[i];if(v instanceof Stream){const d=new Map(v.d);d.set('Length',v._r.length);add(bytesOf(i+' 0 obj\n'+this.ser(d)+'\nstream\n'));add(v._r);add(bytesOf('\nendstream\nendobj\n'))}else add(bytesOf(i+' 0 obj\n'+this.ser(v)+'\nendobj\n'))}
+    const x=n;let s='xref\n0 '+this.o.length+'\n0000000000 65535 f \n';for(let i=1;i<this.o.length;i++)s+=String(off[i]).padStart(10,'0')+' 00000 n \n';const id=new Str(crypto.getRandomValues(new Uint8Array(16)));s+='trailer\n'+this.ser(D({Size:this.o.length,Root:root,Info:info,ID:[id,id]}))+'\nstartxref\n'+x+'\n%%EOF\n';add(bytesOf(s));return new Blob(parts,{type:'application/pdf'})}
+}
+const SKIP=new Set(['StructParents','StructParent','Metadata','PieceInfo','LastModified']);
+class Copier{constructor(doc,out){this.d=doc;this.o=out;this.m=new Map();this.pm=new Map();this.q=[];this.sm=new Map()}
+  v(x){if(x instanceof Ref){if(this.m.has(x.num))return this.m.get(x.num);if(this.pm.has(x.num))return this.pm.get(x.num);const t=this.d.r(x);if(t==null)return null;if(t instanceof Map&&/^(Page|Pages|Catalog)$/.test(nm(this.d.r(t.get('Type')))||''))return null;if(t instanceof Stream&&this.sm.has(t)){return this.sm.get(t)}const n=this.o.alloc();this.m.set(x.num,n);if(t instanceof Stream)this.sm.set(t,n);this.q.push([n,t]);return n}
+    if(Array.isArray(x))return x.map(y=>this.v(y));if(x instanceof Map){const m=new Map();for(const[k,y]of x)if(!SKIP.has(k))m.set(k,this.v(y));return m}if(x instanceof Stream)return this.stream(x);return x}
+  stream(s){if(this.sm.has(s))return this.sm.get(s);const n=this.o.alloc();this.sm.set(s,n);this.q.push([n,s]);return n}
+  drain(){while(this.q.length){const[n,t]=this.q.pop();if(t instanceof Stream){const d=new Map();for(const[k,y]of t.d)if(k!=='Length'&&!SKIP.has(k))d.set(k,this.v(y));const s=new Stream(d,this.d.raw(t));this.o.set(n,s);if(nm(this.d.r(t.d.get('Subtype')))==='Image')this.o.imgs.push({doc:this.d,src:t,out:s})}else this.o.set(n,this.v(t))}}
+}
+/* Niveaux de compression, du meilleur au plus léger : [côté max, qualité] */
+const LV=[[2600,.88],[2200,.8],[1800,.74],[1500,.68],[1250,.6],[1000,.52],[820,.42]];
+const toJpeg=async(src,w,h,[mx,q])=>{const k=Math.min(1,mx/Math.max(w,h)),c=mkCanvas(w*k,h*k),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw Error('image trop grande pour cet appareil');return{b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}};
+const shrunk=new WeakMap();
+async function shrink(im,lv){const{doc,src,out}=im;if(!lv||out._r.length<30000)return;let m=shrunk.get(src);if(!m)shrunk.set(src,m=new Map());let r=m.get(lv);if(r===undefined){r=null;const g=k=>doc.r(src.d.get(k)),fs=doc.filters(src),last=fs.length?fs[fs.length-1].n:'',cs=csInfo(doc,src.d.get('ColorSpace'),null),plain=g('ImageMask')!==true&&!(g('Mask')&&Array.isArray(g('Mask')))&&!g('Decode')&&!doc.get(g('SMask'),'Matte');
+      if(plain&&cs&&(cs.t==='rgb'||cs.t==='gray'||cs.t==='idx'&&last!=='DCTDecode')&&g('BitsPerComponent')===8&&(/^(DCTDecode|FlateDecode|LZWDecode)$/.test(last)||!last)){const s=new Stream(new Map(src.d),doc.raw(src));s.d.delete('SMask');s.d.delete('Mask');const c=await decodeImage(doc,s,null,[0,0,0]).catch(()=>null);if(c)r=await toJpeg(c,c.width,c.height,LV[lv])}m.set(lv,r)}
+  if(r&&r.b.length<out._r.length*.95){out._r=r.b;const d=out.d;for(const k of['DecodeParms','Intent','Alternates'])d.delete(k);d.set('Filter',N('DCTDecode'));d.set('ColorSpace',N('DeviceRGB'));d.set('BitsPerComponent',8);d.set('Width',r.w);d.set('Height',r.h)}}
+const wrap=(s,z,b,max)=>{const L=[];let l='';for(let w of s.split(/\s+/)){while(tw(w,z,b)>max){let k=w.length;while(k>1&&tw(w.slice(0,k),z,b)>max)k--;if(l){L.push(l);l=''}L.push(w.slice(0,k));w=w.slice(k)}const t=l?l+' '+w:w;if(tw(t,z,b)>max){L.push(l);l=w}else l=t}if(l)L.push(l);return L};
+
+async function makePdf(D0,lv,step){ // D0={title,sub,toc,num,pieces:[{label,pages:[{src,n,rot}]}]}
+  const o=new Out(),pagesRef=o.alloc(),fR=o.alloc(D({Type:N('Font'),Subtype:N('Type1'),BaseFont:N('Helvetica'),Encoding:N('WinAnsiEncoding')})),fB=o.alloc(D({Type:N('Font'),Subtype:N('Type1'),BaseFont:N('Helvetica-Bold'),Encoding:N('WinAnsiEncoding')})),kids=[],cps=new Map(),A4=[595.28,841.89];
+  const T=(s,x,y,z,b,c='0.09 0.15 0.18')=>`BT /${b?'DcB':'DcR'} ${z} Tf ${c} rg ${nf(x)} ${nf(y)} Td <${hex(enc(s))}> Tj ET\n`;
+  // Mise en page du sommaire
+  const toc=[];if(D0.toc){let pg={l:[],y:0};const tl=wrap(D0.title||'Dossier',24,true,475).slice(0,4),sl=D0.sub?wrap(D0.sub,12,false,475):[];pg.y=770;tl.forEach(t=>{pg.l.push({t,x:60,y:pg.y,z:24,b:1});pg.y-=29});sl.forEach(t=>{pg.l.push({t,x:60,y:pg.y,z:12});pg.y-=17});pg.y-=26;pg.l.push({t:'Sommaire',x:60,y:pg.y,z:13,b:1});pg.y-=30;toc.push(pg);
+    D0.pieces.forEach((p,i)=>{const L=wrap(p.label,12,false,385);if(pg.y-(L.length-1)*15<70){pg={l:[],y:780};toc.push(pg)}pg.l.push({t:String(i+1),x:60,y:pg.y,z:12,b:1});L.forEach((t,k)=>pg.l.push({t,x:86,y:pg.y-k*15,z:12}));pg.l.push({pc:i,y:pg.y-(L.length-1)*15,top:pg.y+13,ex:86+tw(L[L.length-1],12)});pg.y-=L.length*15+11})}
+  const total=toc.length+D0.pieces.reduce((s,p)=>s+p.pages.length,0),tocRefs=toc.map(()=>o.alloc()),firsts=[];kids.push(...tocRefs);
+  for(const p of D0.pieces)for(const g of p.pages){g.ref=o.alloc();if(g.src.doc){if(!cps.has(g.src))cps.set(g.src,new Copier(g.src.doc,o));const P=g.src.doc.pages[g.n];if(!cps.get(g.src).pm.has(P.num))cps.get(g.src).pm.set(P.num,g.ref)}}
+  const stamp=(n,M,vw)=>{if(!D0.num)return'';const s=n+' / '+total,w=tw(s,9),x=vw-w-18;return`q ${M.map(nf).join(' ')} cm 1 1 1 rg ${nf(x-5)} 10 ${nf(w+10)} 15 re f ${T(s,x,14.5,9,0,'0.25 0.33 0.38')}Q\n`};
+  let n=toc.length;
+  for(let i=0;i<D0.pieces.length;i++){firsts[i]=n;for(const g of D0.pieces[i].pages){n++;kids.push(g.ref);if(step)await step(n,total);
+      if(g.src.doc){const doc=g.src.doc,P=doc.pages[g.n],cp=cps.get(g.src),R=(P.rot+g.rot)%360;
+        const rs0=doc.r(P.h.Resources),rs=new Map(rs0 instanceof Map?rs0:[]),font=new Map(doc.get(rs,'Font')||[]),xo=new Map(doc.get(rs,'XObject')||[]);rs.delete('Font');rs.delete('XObject');const rsO=cp.v(rs),fO=cp.v(font),xO=cp.v(xo);fO.set('DcR',fR);let extra='',keep=[],k=0;
+        for(const a of annots(doc,P)){if(a.t==='Widget'){if(a.ap){const nme='DcW'+k++;if(!a.ap.d.has('Subtype'))a.ap.d.set('Subtype',N('Form'));xO.set(nme,cp.stream(a.ap));extra+=`q ${a.m.map(nf).join(' ')} cm /${nme} Do Q\n`}}else if(a.t!=='Popup'){const m=new Map(a.a);for(const z of['P','Parent','Popup','IRT'])m.delete(z);let dst=m.get('Dest')??doc.get(m.get('A'),'D');dst=doc.r(dst);const act=nm(doc.get(m.get('A'),'S'));if(a.t==='Link'&&(m.has('Dest')||act==='GoTo')){if(!(Array.isArray(dst)&&dst[0]instanceof Ref&&cp.pm.has(dst[0].num)))continue;m.delete('A');m.set('Dest',dst)}else if(m.has('A')&&act!=='URI')m.delete('A');m.delete('AA');keep.push(o.alloc(cp.v(m)))}}
+        rsO.set('Font',fO);if(xO.size)rsO.set('XObject',xO);
+        const vw=R%180?P.box[3]-P.box[1]:P.box[2]-P.box[0];let c=doc.r(P.d.get('Contents'));c=(c instanceof Stream?[P.d.get('Contents')]:Array.isArray(c)?c:[]).map(z=>cp.v(z)).filter(z=>z);
+        const tail='\nQ\n'+extra+stamp(n,toUser(P.box,R),vw);
+        const pg=D({Type:N('Page'),Parent:pagesRef,MediaBox:P.media,CropBox:P.box,Rotate:R,Resources:rsO,Contents:[o.alloc(new Stream(new Map(),bytesOf('q\n'))),...c,o.alloc(new Stream(new Map(),bytesOf(tail)))]});
+        if(keep.length)pg.set('Annots',keep);if(P.d.has('UserUnit'))pg.set('UserUnit',cp.v(P.d.get('UserUnit')));if(P.d.has('Group'))pg.set('Group',cp.v(P.d.get('Group')));o.set(g.ref,pg);cp.drain()}
+      else{const key=g.rot+'/'+lv;g.src.enc=g.src.enc||new Map();let j=g.src.enc.get(key);if(!j){const bm=await g.src.bitmap();let s=bm,w=bm.width,h=bm.height;if(g.rot){const lim=Math.min(1,LV[lv][0]/Math.max(w,h));s=rotated(bm,w*lim,h*lim,g.rot);w=s.width;h=s.height}j=await toJpeg(s,w,h,LV[lv]);if(bm.close)bm.close();g.src.enc.set(key,j)}
+        const land=j.w>j.h,W=land?A4[1]:A4[0],H=land?A4[0]:A4[1],mg=28,k=Math.min((W-2*mg)/j.w,(H-2*mg)/j.h),w=j.w*k,h=j.h*k;const im=o.alloc(new Stream(D({Type:N('XObject'),Subtype:N('Image'),Width:j.w,Height:j.h,ColorSpace:N('DeviceRGB'),BitsPerComponent:8,Filter:N('DCTDecode')}),j.b));
+        o.set(g.ref,D({Type:N('Page'),Parent:pagesRef,MediaBox:[0,0,W,H],Resources:D({Font:D({DcR:fR}),XObject:D({Im:im})}),Contents:o.alloc(new Stream(new Map(),bytesOf(`q ${nf(w)} 0 0 ${nf(h)} ${nf((W-w)/2)} ${nf((H-h)/2)} cm /Im Do Q\n`+stamp(n,[1,0,0,1,0,0],W))))}))}}}
+  toc.forEach((pg,i)=>{let c='';const an=[];for(const l of pg.l){if(l.t){c+=T(l.t,l.x,l.y,l.z,l.b);continue}const s=String(firsts[l.pc]+1),w=tw(s,12,true);c+=T(s,535-w,l.y,12,1);const a=l.ex+8,z=535-w-8;if(z>a)c+=`q 0.6 0.67 0.7 RG 0.8 w 1 J [0 4] 0 d ${nf(a)} ${nf(l.y+2)} m ${nf(z)} ${nf(l.y+2)} l S Q\n`;an.push(o.alloc(D({Type:N('Annot'),Subtype:N('Link'),Rect:[56,l.y-5,540,l.top],Border:[0,0,0],Dest:[D0.pieces[l.pc].pages[0].ref,N('Fit')]})))}
+    c+=stamp(i+1,[1,0,0,1,0,0],A4[0]);o.set(tocRefs[i],D({Type:N('Page'),Parent:pagesRef,MediaBox:[0,0,...A4],Resources:D({Font:D({DcR:fR,DcB:fB})}),Contents:o.alloc(new Stream(new Map(),bytesOf(c))),Annots:an}))});
+  o.set(pagesRef,D({Type:N('Pages'),Kids:kids,Count:kids.length}));
+  const ol=o.alloc(),it=D0.pieces.map(()=>o.alloc());D0.pieces.forEach((p,i)=>{const m=D({Title:uni(p.label),Parent:ol,Dest:[p.pages[0].ref,N('Fit')]});if(i)m.set('Prev',it[i-1]);if(i<it.length-1)m.set('Next',it[i+1]);o.set(it[i],m)});o.set(ol,D({Type:N('Outlines'),First:it[0],Last:it[it.length-1],Count:it.length}));
+  const cat0=D({Type:N('Catalog'),Pages:pagesRef,Outlines:ol,PageMode:N('UseOutlines'),Lang:new Str(bytesOf('fr-FR'))});
+  const ocg=[],offs=[];for(const cp of cps.values()){const oc=cp.d.get(cp.d.root,'OCProperties');if(!oc)continue;for(const r of cp.d.get(oc,'OCGs')||[])if(r instanceof Ref&&cp.m.has(r.num))ocg.push(cp.m.get(r.num));const dd=cp.d.get(oc,'D');for(const r of cp.d.get(dd,'OFF')||[])if(r instanceof Ref&&cp.m.has(r.num))offs.push(cp.m.get(r.num))}if(ocg.length)cat0.set('OCProperties',D({OCGs:ocg,D:D({OFF:offs,Order:[]})}));
+  for(const im of o.imgs)await shrink(im,lv);
+  return{blob:o.build(o.alloc(cat0),o.alloc(D({Title:uni(D0.title||'Dossier'),Producer:uni('Dossier complet')}))),pages:total}}
+function rotated(src,w,h,r){const c=mkCanvas(r%180?h:w,r%180?w:h),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);return c}
+
+/* ================= Stockage ================= */
+const db=(()=>{let p;const mem={dossiers:new Map(),files:new Map()};const open=()=>p||(p=new Promise((ok,ko)=>{let r;try{r=indexedDB.open('dossier-complet',1)}catch(e){return ko(e)}r.onupgradeneeded=()=>{r.result.createObjectStore('dossiers',{keyPath:'id'});r.result.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);r.onblocked=()=>ko(Error('bloqué'))}));
+  const tx=async(s,mode,f)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>ko(t.error)})};
+  return{fail:false,
+    async put(s,v){mem[s].set(v.id,v);try{await tx(s,'readwrite',o=>o.put(v))}catch(e){if(!this.fail){this.fail=true;toast('Enregistrement impossible ici : assemblez le PDF avant de fermer la page.')}}},
+    async get(s,k){if(mem[s].has(k))return mem[s].get(k);try{return await tx(s,'readonly',o=>o.get(k))}catch(e){return null}},
+    async all(s){let a=[];try{a=await tx(s,'readonly',o=>o.getAll())}catch(e){}const m=new Map(a.map(x=>[x.id,x]));for(const[k,v]of mem[s])m.set(k,v);return[...m.values()]},
+    async del(s,k){mem[s].delete(k);try{await tx(s,'readwrite',o=>o.delete(k))}catch(e){}}}})();
+
+/* ================= Modèles de dossiers ================= */
+const COL=['#f0a3b4','#93cfa1','#f3cf5b','#8fc1ea','#f2ac70','#bba6e2','#7fd0cb'];
+const LAW="La liste des pièces qu'un bailleur peut demander est fixée par décret : relevé de compte, RIB et carte Vitale n'en font pas partie.";
+const MODELS=[
+ {id:'location',n:'Location',d:'Candidature de locataire',law:LAW,p:[['Pièce d\'identité','id','Une seule, en cours de validité, avec photo et signature.'],['Justificatif de domicile','dom','Un seul : 3 dernières quittances, attestation d\'hébergement ou dernière taxe foncière.'],['Situation professionnelle','pro','Contrat de travail, attestation d\'employeur, carte d\'étudiant, extrait K-bis…'],['Trois derniers bulletins de salaire','paie','Ou un autre justificatif de ressources.'],['Dernier avis d\'impôt','imp','Toutes les pages.']]},
+ {id:'garant',n:'Garant',d:'Les pièces de la personne qui se porte caution',law:LAW,p:[['Pièce d\'identité du garant','id','Une seule, en cours de validité.'],['Justificatif de domicile du garant','dom','Un seul : dernière quittance, facture d\'eau, de gaz ou d\'électricité de moins de 3 mois, attestation d\'assurance logement ou taxe foncière.'],['Situation professionnelle du garant','pro','Contrat de travail, attestation d\'employeur…'],['Ressources du garant','paie','Trois derniers bulletins de salaire, pensions, revenus fonciers…'],['Dernier avis d\'impôt du garant','imp','Toutes les pages.']]},
+ {id:'credit',n:'Prêt immobilier',d:'Demande à la banque ou au courtier',law:'Liste habituelle, à ajuster selon ce que demande votre banque.',p:[['Pièces d\'identité','id','Une par emprunteur.'],['Livret de famille','fam','Si vous en avez un.'],['Justificatif de domicile','dom','De moins de 3 mois.'],['Contrat de travail','pro','Ou attestation d\'employeur.'],['Trois derniers bulletins de salaire','paie','Pour chaque emprunteur, et celui de décembre pour le cumul annuel.'],['Deux derniers avis d\'impôt','imp','Toutes les pages.'],['Trois derniers relevés de compte','rel','Tous les comptes courants.'],['Crédits en cours','cred','Tableaux d\'amortissement.'],['Compromis de vente','comp','Ou promesse, devis, contrat de construction.']]},
+ {id:'ecole',n:'Inscription à l\'école',d:'Mairie, école ou collège',law:'Liste habituelle, à vérifier auprès de la mairie ou de l\'établissement.',p:[['Pièce d\'identité du responsable','id',''],['Livret de famille','fam','Ou acte de naissance de l\'enfant.'],['Justificatif de domicile','dom','De moins de 3 mois en général.'],['Vaccinations','vac','Pages du carnet de santé.'],['Assurance scolaire','ass','Souvent demandée pour les sorties.']]},
+ {id:'frais',n:'Note de frais',d:'Tous les justificatifs d\'un déplacement',law:'',p:[['Transport','trans','Billets, péages, parking, taxi.'],['Hébergement','hotel','Factures d\'hôtel.'],['Repas','repas','Tickets et additions.']]},
+ {id:'libre',n:'Dossier vide',d:'Vous nommez les pièces vous-même',law:'',p:[]}];
+const KINDS=[['paie',/bulletinde(paie|paye|salaire)|fichede(paie|paye)|payslip/,'Bulletin de salaire'],['imp',/avisd.?impot|avisd.?imposition|impotsurlesrevenus|avisdesituationdeclarative/,'Avis d\'impôt'],['rib',/relevedidentitebancaire|(^|[^a-z])rib([^a-z]|$)/,'RIB'],['rel',/releve(de|du)?comptes?|extraitdecompte/,'Relevé de compte'],['comp',/compromisdevente|promessedevente/,'Compromis de vente'],['cred',/tableaud.?amortissement/,'Tableau d\'amortissement'],['ass',/assurancescolaire|responsabilitecivile/,'Attestation d\'assurance'],['hotel',/hotel|nuitee|hebergementdu/,'Hébergement'],['dom',/quittancedeloyer|quittance|justificatifdedomicile|taxefonciere|facturede?(gaz|electricite|eau)|attestationd.?hebergement|(^|[^a-z])(edf|engie)([^a-z]|$)/,'Justificatif de domicile'],['pro',/contratdetravail|attestation(d.?|de.?l.?)?employeur|kbis|certificatdescolarite|carteetudiant|carted.?etudiant/,'Situation professionnelle'],['fam',/livretdefamille|actedenaissance/,'Livret de famille'],['vac',/vaccin|carnetdesante/,'Vaccinations'],['vit',/cartevitale/,'Carte Vitale'],['trans',/sncf|peage|parking|taxi|embarquement|billet/,'Transport'],['repas',/restaurant|brasserie|additions?$/,'Repas'],['id',/passeport|cartenationaled.?identite|carted.?identite|piece.?d?.?identite|titredesejour|permisdeconduire|(^|[^a-z])cni([^a-z]|$)/,'Pièce d\'identité']];
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'");
+const kindOf=(name,text)=>{const a=flat(name).replace(/\.[a-z]+$/,'').replace(/[_\-. ]+/g,' ');for(const[k,r]of KINDS)if(r.test(a)||r.test(a.replace(/[ ']/g,'')))return k;const t=flat(text||'').slice(0,6000),u=t.replace(/[\s']/g,'');for(const[k,r]of KINDS)if(!['repas','trans','hotel','id'].includes(k)&&(r.test(u)))return k;return null};
+
+/* ================= État et interface ================= */
+const $=i=>document.getElementById(i),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)if(k.startsWith('on'))e[k]=a[k];else if(k==='class')e.className=a[k];else if(a[k]===true)e.setAttribute(k,'');else if(a[k]!==false&&a[k]!=null)e.setAttribute(k,a[k]);e.append(...c.filter(x=>x!=null));return e};
+const fr=(v,d=1)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const size=n=>n<1e6?fr(Math.max(1,n/1e3),0)+' ko':fr(Math.ceil(n/1e4)/100,2)+' Mo';
+const pl=(n,s)=>n+' '+s.split(' ').map(w=>w+(n>1?'s':'')).join(' ');
+let cur=null,target=null,saveT,tT;
+const srcs=new Map(); // id -> {doc} | {bitmap()}
+const mod=()=>MODELS.find(m=>m.id===cur.model)||MODELS[5];
+const save=()=>{if(!cur)return;clearTimeout(saveT);cur.at=Date.now();const c=structuredClone(cur);saveT=setTimeout(()=>db.put('dossiers',c),150)};
+const flush=()=>{if(cur){clearTimeout(saveT);return db.put('dossiers',structuredClone(cur))}};
+function toast(m,act,fn){clearTimeout(tT);const t=$('toast');t.replaceChildren(el('span',{},m));if(act)t.append(el('button',{onclick:()=>{t.hidden=true;fn()}},act));t.hidden=false;tT=setTimeout(()=>t.hidden=true,act?8000:5000)}
+async function askPw(name,again){$('pwt').textContent=(again?'Mot de passe incorrect. ':'')+'« '+name+' » est protégé par un mot de passe.';$('pwi').value='';const d=$('pwd');d.returnValue='';d.showModal();$('pwi').focus();return new Promise(r=>d.onclose=()=>r(d.returnValue==='ok'?$('pwi').value:null))}
+async function load(f,ask){ // f = {id,name,type,buf,pw}
+  if(srcs.has(f.id))return srcs.get(f.id);const b=new Uint8Array(f.buf);let s;
+  if(latin(b,0,1024).includes('%PDF-')){let pw=f.pw||'',again=false;for(;;)try{s={doc:await PDF.open(b,pw)};f.pw=pw;break}catch(e){if(!(e instanceof NeedPassword)||!ask)throw e;pw=await askPw(f.name,again);again=true;if(pw==null)throw Error('ignoré')}}
+  else{const blob=new Blob([b],{type:f.type});const bitmap=async()=>{try{return await createImageBitmap(blob)}catch(e){const u=URL.createObjectURL(blob);try{const i=new Image();i.src=u;await i.decode();const w=i.naturalWidth||1200,h=i.naturalHeight||1200,c=mkCanvas(w,h);c.getContext('2d').drawImage(i,0,0,w,h);return c}finally{URL.revokeObjectURL(u)}}};const t=await bitmap();if(t.close)t.close();s={bitmap}}
+  srcs.set(f.id,s);return s}
+const getSrc=async id=>{if(srcs.has(id))return srcs.get(id);const f=await db.get('files',id);if(!f)throw Error('fichier absent');return load(f,true)};
+async function drawPage(pg,W,H){const s=await getSrc(pg.src);if(s.doc)return renderPage(s.doc,s.doc.pages[pg.n],pg.rot,W,H);const bm=await s.bitmap();const sw=pg.rot%180,k=Math.min(W/(sw?bm.height:bm.width),H/(sw?bm.width:bm.height));const c=rotated(bm,bm.width*k,bm.height*k,pg.rot);if(bm.close)bm.close();return{canvas:c}}
+/* vignettes à la demande, une par une */
+const thumbs=new Map();let tq=[],busy=false;
+const tkey=p=>p.src+':'+p.n+':'+p.rot;
+async function pump(){if(busy)return;busy=true;while(tq.length){const{p,h}=tq.shift();if(!h.isConnected)continue;try{let c=thumbs.get(tkey(p));if(!c){c=(await drawPage(p,352,244)).canvas;c.style.height=Math.min(122,c.height/2)+'px';c.style.width='auto';thumbs.set(tkey(p),c)}h.replaceChildren(c.isConnected?clone(c):c)}catch(e){h.textContent='Aperçu indisponible'}await new Promise(r=>setTimeout(r))}busy=false}
+const clone=c=>{const d=mkCanvas(c.width,c.height);d.getContext('2d').drawImage(c,0,0);d.style.cssText=c.style.cssText;return d};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);tq.push({p:e.target._p,h:e.target})}pump()},{rootMargin:'300px'});
+
+async function home(){await flush();cur=null;$('home').hidden=false;$('work').hidden=true;$('back').hidden=true;document.title='Dossier complet';const a=(await db.all('dossiers')).sort((x,y)=>y.at-x.at);$('savedBox').hidden=!a.length;
+  $('saved').replaceChildren(...a.map(d=>{const n=d.pieces.filter(p=>p.pages.length).length;return el('li',{},el('button',{class:'open',onclick:()=>openD(d)},el('b',{},d.title||'Dossier sans titre'),el('small',{},`${n} sur ${pl(d.pieces.length,'pièce')} · modifié le ${new Date(d.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`)),el('button',{class:'x','aria-label':'Supprimer '+(d.title||'le dossier'),onclick:async e=>{const b=e.currentTarget;if(b.dataset.s){for(const i of new Set(d.pieces.flatMap(p=>p.pages.map(g=>g.src)).concat(d.fids||[])))await db.del('files',i);await db.del('dossiers',d.id);home()}else{b.dataset.s=1;b.textContent='Supprimer ?';b.style.cssText='width:auto;font-size:.9rem;color:var(--warn);font-weight:700';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='✕';b.style.cssText=''}},4000)}}},'✕'))}));scrollTo(0,0)}
+$('models').append(...MODELS.map((m,i)=>el('button',{class:'model',style:'--c:'+COL[i],onclick:()=>create(m.id)},el('b',{},m.n),el('span',{},m.d))));
+function create(id){const m=MODELS.find(x=>x.id===id);const o={limit:0,toc:true,num:true};try{Object.assign(o,JSON.parse(localStorage.getItem('dossier-complet')||'{}'))}catch(e){}openD({id:uid(),model:id,title:id==='libre'?'Mon dossier':id==='garant'?'Dossier du garant':id==='location'?'Dossier de location':id==='frais'?'Note de frais':id==='credit'?'Demande de prêt immobilier':'Dossier d\'inscription',sub:'',...o,at:Date.now(),fids:[],pieces:m.p.map(([l,k,h])=>({id:uid(),label:l,k,h,pages:[]}))});save()}
+function openD(d){cur=structuredClone(d);$('home').hidden=true;$('work').hidden=false;$('back').hidden=false;$('title').value=cur.title;$('sub').value=cur.sub;$('limit').value=cur.limit;$('toc').checked=cur.toc;$('num').checked=cur.num;$('res').replaceChildren();$('lawNote').textContent=mod().law;draw();scrollTo(0,0)}
+const kept=p=>p.pages.filter(g=>!g.off);
+function stat(){const ps=cur.pieces.filter(p=>kept(p).length),n=ps.reduce((s,p)=>s+kept(p).length,0),miss=cur.pieces.filter(p=>!p.pages.length);$('stat').replaceChildren(el('b',{},pl(ps.length,'pièce')),', '+pl(n,'page'),el('br'),!n?'Ajoutez un premier fichier pour commencer.':miss.length?`Il manque : ${miss.map(p=>p.label||'pièce sans nom').join(', ')}.`:'Toutes les pièces sont là.');$('go').disabled=!n}
+function changed(){$('res').replaceChildren();save();stat()}
+function draw(){const box=$('pieces'),sx=new Map([...box.querySelectorAll('.piece')].map(e=>[e.dataset.id,e.querySelector('.strip')?.scrollLeft||0]));
+  box.replaceChildren(...cur.pieces.map((p,i)=>{const lab=p.label||'pièce '+(i+1);
+    const strip=p.pages.length?el('div',{class:'strip'},...p.pages.map((g,k)=>{const im=el('div',{class:'im'}),c=thumbs.get(tkey(g));im._p=g;if(c)im.append(clone(c));else io.observe(im);return el('button',{class:'pg'+(g.off?' off':''),'aria-label':`${lab}, page ${k+1}${g.off?', retirée':''}`,onclick:()=>view(p.id,k)},im,el('span',{},String(k+1)))})):null;
+    const wrong=['location','garant'].includes(cur.model)&&p.pages.some(g=>['rib','rel','vit'].includes(g.k));
+    const row=el('div',{class:'row'},el('button',{class:p.pages.length?'btn2':'btn2',onclick:()=>pick(p.id)},p.pages.length?'Ajouter à cette pièce':'Ajouter le fichier'));
+    if(p.pages.length>3){const inp=el('input',{class:'field',inputmode:'text',value:rangeOf(p),'aria-label':'Pages à garder dans '+lab,onchange:e=>{const s=parseRange(e.target.value,p.pages.length);if(!s){e.target.value=rangeOf(p);return toast('Écrivez par exemple 1-3, 5')}p.pages.forEach((g,k)=>g.off=!s.has(k+1));draw();changed()}});row.append(el('label',{},'Pages à garder',inp))}
+    return el('div',{class:'piece','data-id':p.id,style:'--c:'+COL[i%COL.length]},el('div',{class:'tab'},el('button',{class:'grip','aria-label':'Déplacer '+lab+' (glisser, ou flèches haut et bas)',onpointerdown:e=>dragP(e,p.id),onkeydown:e=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(d){e.preventDefault();move(i,d,1)}}},String(i+1)),el('button',{class:'mv',disabled:!i,'aria-label':'Monter '+lab,onclick:()=>move(i,-1)},'▲'),el('button',{class:'mv',disabled:i===cur.pieces.length-1,'aria-label':'Descendre '+lab,onclick:()=>move(i,1)},'▼')),
+      el('div',{class:'pb'},el('div',{class:'ph'},el('input',{value:p.label,placeholder:'Nom de la pièce',maxlength:120,'aria-label':'Nom de la pièce '+(i+1),oninput:e=>{p.label=e.target.value;changed()}}),el('button',{class:'x','aria-label':'Supprimer '+lab,onclick:()=>{const at=cur.pieces.indexOf(p),c=cur;cur.pieces.splice(at,1);draw();changed();toast('Pièce supprimée','Annuler',()=>{if(cur!==c)return;cur.pieces.splice(at,0,p);draw();changed()})}},'✕')),
+        p.h&&!p.pages.length?el('p',{class:'hint'},p.h):null,strip,wrong?el('p',{class:'note'},'Cette pièce ressemble à un relevé de compte, un RIB ou une carte Vitale : un bailleur ne peut pas la demander pour étudier votre candidature.'):null,p.warn?el('p',{class:'note'},p.warn):null,row))}));
+  for(const e of box.children)if(sx.get(e.dataset.id)){const s=e.querySelector('.strip');if(s)s.scrollLeft=sx.get(e.dataset.id)}stat()}
+function rangeOf(p){const o=[];p.pages.forEach((g,i)=>{if(g.off)return;const l=o[o.length-1];if(l&&l[1]===i)l[1]=i+1;else o.push([i+1,i+1])});return o.map(([a,b])=>a===b?a:a+'-'+b).join(', ')}
+function parseRange(s,n){const r=new Set();for(const t of s.split(/[,;\s]+(?![-–])/).filter(Boolean)){const m=/^(\d+)(?:\s*[-–à]\s*(\d+)?)?$/.exec(t.trim());if(!m)return null;const a=+m[1],b=m[2]?+m[2]:/[-–à]/.test(t)?n:a;if(a<1||b<a||a>n)return null;for(let i=a;i<=Math.min(b,n);i++)r.add(i)}return r.size?r:null}
+function move(i,d,foc){const j=i+d,a=cur.pieces;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];draw();changed();const c=$('pieces').children[j];c.querySelector(foc?'.grip':d<0&&j?'.mv':'.mv:last-child:not(:disabled),.mv:not(:disabled)')?.focus();c.scrollIntoView({block:'nearest'})}
+function dragP(e,id){if(e.button)return;e.preventDefault();const g=e.currentTarget,c=g.closest('.piece'),box=$('pieces');g.setPointerCapture(e.pointerId);c.classList.add('drag');let y=e.clientY,off=y-c.getBoundingClientRect().top,raf;
+  const upd=()=>{c.style.transform='';const top=c.getBoundingClientRect().top;c.style.transform=`translateY(${y-off-top}px)`;const mid=y;const pv=c.previousElementSibling,nx=c.nextElementSibling;const swap=(f)=>{f();c.style.transform='';c.style.transform=`translateY(${y-off-c.getBoundingClientRect().top}px)`};
+    if(pv&&mid<pv.getBoundingClientRect().top+pv.offsetHeight/2)swap(()=>box.insertBefore(pv,c.nextElementSibling));else if(nx&&mid>nx.getBoundingClientRect().top+nx.offsetHeight/2)swap(()=>box.insertBefore(nx,c))};
+  const tick=()=>{const m=70;if(y<m)scrollBy(0,-9);else if(y>innerHeight-m)scrollBy(0,9);else{raf=requestAnimationFrame(tick);return}upd();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  g.onpointermove=v=>{y=v.clientY;upd()};g.onpointerup=g.onpointercancel=()=>{cancelAnimationFrame(raf);g.onpointermove=g.onpointerup=g.onpointercancel=null;const o=[...box.children].map(x=>x.dataset.id);cur.pieces.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));draw();changed()}}
+
+/* ajout de fichiers */
+function pick(t){target=t;$('file').value='';$('file').click()}
+$('file').onchange=e=>add([...e.target.files],target);
+$('qadd').onclick=()=>pick(null);$('addFiles').onclick=()=>pick(null);
+$('addPiece').onclick=()=>{cur.pieces.push({id:uid(),label:'',k:null,h:'',pages:[]});draw();changed();$('pieces').lastChild.querySelector('.ph input').focus()};
+let adding=Promise.resolve();
+function add(files,to){if(files.length)adding=adding.then(()=>addNow(files,to)).catch(e=>{console.error(e);toast('Ajout interrompu : '+e.message)})}
+async function addNow(files,to){if(!cur)create('libre');const D1=cur,bad=[];files.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));let n=0,last;
+  for(const f of files){toast(`Lecture de ${f.name}…`);await new Promise(r=>setTimeout(r,20));
+    try{const rec={id:uid(),name:f.name,type:f.type,buf:await f.arrayBuffer()};const s=await load(rec,true);let text='';if(s.doc)text=(await renderPage(s.doc,s.doc.pages[0],0,40,40,true)).text;const k=kindOf(f.name,text);
+      await db.put('files',rec);D1.fids.push(rec.id);const pages=(s.doc?s.doc.pages:[0]).map((_,i)=>({src:rec.id,n:i,rot:0,off:false,k}));
+      let p=to?D1.pieces.find(x=>x.id===to):k?D1.pieces.find(x=>x.k===k):null;
+      if(!p){const base=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),vague=/^(img|image|scan|document|doc|photo|dsc|pxl|download|fichier|numerisation)?[\s\-_.()\d]*$/i.test(flat(base));p={id:uid(),label:vague&&k?KINDS.find(x=>x[0]===k)[2]:base.charAt(0).toUpperCase()+base.slice(1),k:null,h:'',pages:[]};D1.pieces.push(p)}
+      p.pages.push(...pages);const w=[];if(s.doc&&s.doc.signed)w.push(`« ${f.name} » porte une signature électronique : elle ne sera plus vérifiable une fois fusionnée. Joignez aussi l'original si on vous le demande.`);if(s.doc&&s.doc.lostForm)w.push(`« ${f.name} » est un formulaire Adobe : vérifiez que vos réponses apparaissent dans le PDF assemblé.`);if(w.length)p.warn=[p.warn,...w].filter(Boolean).join(' ');n++;last=p}
+    catch(e){if(e.message!=='ignoré'){console.warn(f.name,e.message);bad.push(f.name)}}}
+  if(cur!==D1){await db.put('dossiers',structuredClone(D1));return}
+  draw();changed();
+  if(bad.length)toast(`Illisible : ${bad.join(', ')}. ${bad.some(x=>/hei[cf]$/i.test(x))?'Convertissez la photo en JPEG.':'Seuls les PDF et les images sont acceptés.'}`);
+  else if(n)toast(n===1?`Rangé dans « ${last.label} »`:`${n} fichiers ajoutés`);else $('toast').hidden=true}
+addEventListener('dragover',e=>{if(![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();document.querySelectorAll('.piece.over').forEach(x=>x.classList.remove('over'));e.target.closest?.('.piece')?.classList.add('over')});
+addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();document.querySelectorAll('.piece.over').forEach(x=>x.classList.remove('over'));add([...e.dataTransfer.files],e.target.closest?.('.piece')?.dataset.id||null)});
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();add(f,null)}});
+
+/* page en grand */
+let V=null,vt=0;
+function view(id,k){V={id,k};if(!$('dlg').open)$('dlg').showModal();show()}
+async function show(){const p=cur.pieces.find(x=>x.id===V.id),g=p.pages[V.k],t=++vt;$('dt').textContent=`${p.label||'Pièce'}, page ${V.k+1} sur ${p.pages.length}`;$('dprev').disabled=V.k===0;$('dnext').disabled=$('dr').disabled=V.k===p.pages.length-1;$('dl').disabled=V.k===0;$('doff').textContent=g.off?'Remettre la page':'Retirer la page';
+  $('dto').replaceChildren(el('option',{value:''},'Déplacer vers…'),...cur.pieces.filter(x=>x!==p).map(x=>el('option',{value:x.id},x.label||'Pièce '+(cur.pieces.indexOf(x)+1))),el('option',{value:'+'},'Nouvelle pièce'));$('dnote').textContent='';
+  let r;try{r=await drawPage(g,1400,1500)}catch(e){r=null}if(t!==vt)return;$('dv').replaceChildren(r?r.canvas:'Aperçu indisponible');if(r)r.canvas.style.opacity=g.off?.35:1;$('dnote').textContent=g.off?'Cette page ne sera pas dans le PDF.':r&&r.missing?'Une partie de la page ne peut pas être affichée ici. Elle sera bien dans le PDF.':r&&srcs.get(g.src)?.doc?'Aperçu simplifié : la page d\'origine est reprise à l\'identique.':''}
+const vp=()=>cur.pieces.find(x=>x.id===V.id);const vch=()=>{draw();changed()};
+$('dclose').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+const nav=d=>{const n=vp().pages.length;if(V.k+d>=0&&V.k+d<n){V.k+=d;show()}};$('dprev').onclick=()=>nav(-1);$('dnext').onclick=()=>nav(1);
+$('dlg').onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)};
+$('drot').onclick=()=>{const g=vp().pages[V.k];g.rot=(g.rot+90)%360;vch();show()};
+$('doff').onclick=()=>{const g=vp().pages[V.k];g.off=!g.off;vch();show()};
+const shift=d=>{const a=vp().pages,j=V.k+d;[a[V.k],a[j]]=[a[j],a[V.k]];V.k=j;vch();show()};$('dl').onclick=()=>shift(-1);$('dr').onclick=()=>shift(1);
+$('dto').onchange=e=>{const v=e.target.value;if(!v)return;const p=vp(),[g]=p.pages.splice(V.k,1);let q=cur.pieces.find(x=>x.id===v);if(!q){q={id:uid(),label:'',k:null,h:'',pages:[]};cur.pieces.splice(cur.pieces.indexOf(p)+1,0,q)}q.pages.push(g);vch();$('dlg').close();toast(`Page déplacée dans « ${q.label||'Nouvelle pièce'} »`)};
+
+/* options */
+const opt=()=>{cur.title=$('title').value;cur.sub=$('sub').value;cur.limit=+$('limit').value;cur.toc=$('toc').checked;cur.num=$('num').checked;try{localStorage.setItem('dossier-complet',JSON.stringify({limit:cur.limit,toc:cur.toc,num:cur.num}))}catch(e){}changed()};
+for(const i of['title','sub'])$(i).oninput=opt;for(const i of['limit','toc','num'])$(i).onchange=opt;
+$('back').onclick=home;
+/* assemblage */
+let url;
+$('go').onclick=async()=>{const b=$('go'),R=$('res'),D1=cur;b.disabled=true;b.textContent='Assemblage…';R.replaceChildren();const say=async m=>{b.textContent=m;await new Promise(r=>setTimeout(r))};
+  try{const job=[];for(const[i,p]of cur.pieces.entries()){const k=kept(p);if(!k.length)continue;const pg=[];for(const g of k)pg.push({src:await getSrc(g.src),n:g.n,rot:g.rot});job.push({label:p.label.trim()||'Pièce '+(i+1),pages:pg})}
+    const J={title:cur.title.trim(),sub:cur.sub.trim(),toc:cur.toc,num:cur.num,pieces:job},lim=cur.limit*1e6;let best,lv=0;const stamp=cur.at;
+    for(;lv<LV.length;lv++){const r=await makePdf(J,lv,(n,t)=>n%5===0||n===t?say(lv?`Allègement, essai ${lv}…`:`Page ${n} sur ${t}…`):null);if(!best||r.blob.size<best.blob.size)best={...r,lv};if(!lim||best.blob.size<=lim)break}
+    if(cur!==D1||cur.at!==stamp){toast('Le dossier a changé pendant l\'assemblage : relancez.');return}
+    const name=(cur.title.trim()||'Dossier').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.pdf',over=lim&&best.blob.size>lim;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(best.blob);
+    const f=new File([best.blob],name,{type:'application/pdf'}),miss=cur.pieces.filter(p=>!p.pages.length);
+    const dl=el('a',{href:url,download:name,class:'btn',style:'display:block;text-align:center;text-decoration:none'},'Télécharger le PDF');
+    R.replaceChildren(el('div',{class:'res'},el('p',{},el('b',{},`${size(best.blob.size)}, ${pl(best.pages,'page')}`)),over?el('p',{class:'note'},`Impossible de descendre sous ${cur.limit} Mo sans rendre les images illisibles. Retirez des pages ou envoyez le dossier en deux fois.`):best.lv?el('p',{},best.lv>=5?`Images fortement réduites pour tenir sous ${cur.limit} Mo : relisez les petits caractères avant l'envoi.`:`Images allégées pour tenir sous ${cur.limit} Mo.`):null,miss.length?el('p',{class:'note'},`Assemblé sans : ${miss.map(p=>p.label||'pièce sans nom').join(', ')}.`):null,dl,el('button',{class:'btn2',onclick:()=>window.open(url,'_blank')},'Ouvrir pour vérifier'),navigator.canShare&&navigator.canShare({files:[f]})?el('button',{class:'btn2',onclick:()=>navigator.share({files:[f],title:name}).catch(()=>{})},'Partager'):null));
+    R.scrollIntoView({block:'nearest'})}
+  catch(e){console.error(e);R.replaceChildren(el('p',{class:'note'},'L\'assemblage a échoué : '+e.message+'. Retirez la dernière pièce ajoutée et réessayez.'))}
+  finally{b.textContent='Assembler le PDF';b.disabled=false}};
+addEventListener('pagehide',()=>flush());
+home();
+</script>
+</body>
+</html>
